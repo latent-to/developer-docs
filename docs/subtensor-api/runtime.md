@@ -8,7 +8,7 @@ description: "This page includes runtime API calls exposed by the Subtensor runt
 This page includes runtime API calls exposed by the Subtensor runtime. Accessible via `api.call.<RuntimeApi>.<method_name>`.
 
 :::info
-Generated from Subtensor runtime spec version **497**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **498**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[AccountNonceApi](#pallet-accountnonceapi)**
@@ -370,6 +370,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 ## `GammaRuntimeApi` {#pallet-gammaruntimeapi}
 
+### `getGammaBalances(coldkey: AccountId32)`: `Vec<(NetUid, GammaBalance)>`
+
+- **interface**: `api.call.gammaRuntimeApi.getGammaBalances`
+- **summary**: The gamma a coldkey holds on no hotkey, on every subnet where it holds some.
+
 ### `getGammaDeposit(netuid: NetUid, hotkey: AccountId32)`: `Option<GammaDepositInfo>`
 
 - **interface**: `api.call.gammaRuntimeApi.getGammaDeposit`
@@ -630,6 +635,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.call.subnetInfoRuntimeApi.getSubnetEmissionWeights`
 - **summary**: The subnet's `[burn, recycle, owner, validator, miner]` emission weight vector plus root's baseline share and the share root is paid off the top of the validator slot this block. `None` when the subnet does not exist.
+
+### `getSubnetEmissionWeightsV2(netuid: NetUid)`: `Option<SubnetEmissionWeightsInfoV2>`
+
+- **interface**: `api.call.subnetInfoRuntimeApi.getSubnetEmissionWeightsV2`
+- **summary**: `get_subnet_emission_weights` with the subnet's gamma shares: by target subnet, the part of its emission that buys that subnet's gamma. For the root subnet, which has no split, both give the default vector, and this no shares.
 
 ### `getSubnetHyperparams(netuid: NetUid)`: `Option<SubnetHyperparams>`
 

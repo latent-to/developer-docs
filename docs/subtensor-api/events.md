@@ -8,7 +8,7 @@ description: "The following page contains runtime events emitted by the Subtenso
 The following page contains runtime events emitted by the Subtensor runtime. Accessible via `api.events.<Pallet>.<EventName>`.
 
 :::info
-Generated from Subtensor runtime spec version **497**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **498**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -1193,6 +1193,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.events.subtensorModule.GammaDepositDailySpendCapSet`
 - **summary**: A gamma deposit's daily spend cap was set.
 
+### `GammaDeposited(NetUid, AccountId, AccountId, Option<GammaBalance>, GammaBalance)`
+
+- **interface**: `api.events.subtensorModule.GammaDeposited`
+- **summary**: Gamma moved from a coldkey's balance to its deposit at a hotkey.
+
 ### `GammaDepositSpenderSet(NetUid, AccountId, AccountId, AccountId)`
 
 - **interface**: `api.events.subtensorModule.GammaDepositSpenderSet`
@@ -1222,6 +1227,16 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.events.subtensorModule.GammaSpent`
 - **summary**: A hotkey spent gamma from its deposit at a service; the gamma is burned.
+
+### `GammaTransferred(NetUid, AccountId, AccountId, Option<T::AccountId>, Option<T::AccountId>, GammaBalance)`
+
+- **interface**: `api.events.subtensorModule.GammaTransferred`
+- **summary**: Gamma sent from one coldkey to another.
+
+### `GammaWithdrawn(NetUid, AccountId, AccountId, GammaBalance)`
+
+- **interface**: `api.events.subtensorModule.GammaWithdrawn`
+- **summary**: Gamma moved from a coldkey's deposit at a hotkey to its balance.
 
 ### `HotkeySwapped(AccountId, AccountId, AccountId)`
 

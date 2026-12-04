@@ -8,7 +8,7 @@ description: "This page contains storage query definitions for the Subtensor run
 This page contains storage query definitions for the Subtensor runtime. Accessible via `api.query.<Pallet>.<storage_item>`.
 
 :::info
-Generated from Subtensor runtime spec version **497**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **498**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -1616,6 +1616,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.query.subtensorModule.flowNormExponent`
 - **summary**: ITEM --> Flow Normalization Exponent (p)
 
+### `gammaBalances(u16, AccountId32)`: `GammaBalance`
+
+- **interface**: `api.query.subtensorModule.gammaBalances`
+- **summary**: DMAP ( netuid, coldkey ) --> gamma | The coldkey's gamma on the subnet held at no hotkey.
+
 ### `gammaDeposits(u16, AccountId32)`: `GammaDeposit`
 
 - **interface**: `api.query.subtensorModule.gammaDeposits`
@@ -2345,7 +2350,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `subnetEmissionWeights(NetUid)`: `Vec<u64>`
 
 - **interface**: `api.query.subtensorModule.subnetEmissionWeights`
-- **summary**: MAP ( netuid ) --> `[burn, recycle, owner, validator, miner]` in `u64::MAX` parts, summing to exactly one. See `subnets::emission_weights`.
+- **summary**: MAP ( netuid ) --> `[burn, recycle, owner, validator, miner]` in `u64::MAX` parts, summing to one less the subnet's gamma shares. See `subnets::emission_weights`.
 
 ### `subnetEmissionWeightsRateLimit`: `u64`
 
