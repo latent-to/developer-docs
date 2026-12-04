@@ -8,7 +8,7 @@ description: "The following sections contain Extrinsic methods that are part of 
 The following sections contain Extrinsic methods that are part of the Subtensor runtime. On the API, these are exposed via `api.tx.<Pallet>.<call_name>`.
 
 :::info
-Generated from Subtensor runtime spec version **497**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **498**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -629,7 +629,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.tx.adminUtils.sudoSetSubnetEmissionWeights`
 - **summary**: Sets entries of a subnet's emission weight vector `[burn, recycle, owner, validator, miner]`, each a `u64` share of `u64::MAX`.
 
-    `uids` names the slots to write and `values` their new shares; slots that are not named keep their current value (burn and recycle are always zero in v1). The merged vector must satisfy every rule, each of which has its own error: burn = 0, recycle = 0, `0 ≤ owner ≤ 33%` (lease-created subnets `≥ 18%`), `validator ≤ 50%`, `miner ≥ 33%`, and the five slots must sum to exactly `u64::MAX`.
+    `uids` names the slots to write and `values` their new shares; slots that are not named keep their current value, and so do the subnet's gamma shares. The merged vector must satisfy every rule, each of which has its own error: `burn + recycle ≤ 33%`, `0 ≤ owner ≤ 33%` (lease-created subnets `≥ 18%`), `validator ≤ 50%`, `miner ≥ 33%`, and the five slots and the gamma shares must sum to exactly `u64::MAX`.
 
     Root is paid its baseline share of the subnet's emission (what root earns with the default validator share and the global `TaoWeight`) off the top of the validator slot every block, capped at the slot; alpha validators get the rest. The call fails if the new validator share is at or below that baseline right now. Callable by the subnet owner under the configured per-subnet rate limit (the first call is never rate-limited) or root (no rate limit). Both respect the admin freeze window.
 
@@ -2422,6 +2422,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
     - `DelegateTakeTooLow`: The delegate is setting a take which is not lower than the previous.
 
+### `depositGamma(hotkey: AccountId, netuid: NetUid, amount: GammaBalance, daily_spend_cap: Option<GammaBalance>)`
+
+- **interface**: `api.tx.subtensorModule.depositGamma`
+- **summary**: Moves up to `amount` gamma from the signer's balance on `netuid` to its deposit at `hotkey`, which must have `daily_spend_cap` when it is given, or opens with it, `None` being no cap. The amount is the whole balance, or at least 0.1 gamma leaving at least as much.
+
 ### `disableVotingPowerTracking(netuid: NetUid)`
 
 - **interface**: `api.tx.subtensorModule.disableVotingPowerTracking`
@@ -2529,7 +2534,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `moveGamma(origin_hotkey: AccountId, destination_hotkey: AccountId, netuid: NetUid, amount: GammaBalance)`
 
 - **interface**: `api.tx.subtensorModule.moveGamma`
-- **summary**: Moves up to `amount` gamma from the signer's deposit at `origin_hotkey` to `destination_hotkey`: the whole balance, or at least 0.1 gamma leaving at least as much. A move that empties the origin closes it.
+- **summary**: Moves up to `amount` gamma from the signer's deposit at `origin_hotkey` to `destination_hotkey`: the whole balance, or at least 0.1 gamma leaving at least as much. A move that empties the origin closes it. A destination that has a deposit must have a daily spend cap no looser than the origin's.
 
 ### `moveLock(destination_hotkey: AccountId, netuid: NetUid)`
 
@@ -3532,6 +3537,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
     - `hotkey`: The hotkey of the beneficiary to mark as subnet owner hotkey.
 
+### `transferGamma(destination_coldkey: AccountId, origin_hotkey: Option<T::AccountId>, destination_hotkey: Option<T::AccountId>, netuid: NetUid, amount: GammaBalance)`
+
+- **interface**: `api.tx.subtensorModule.transferGamma`
+- **summary**: Sends exactly `amount` gamma on `netuid` from the signer's balance, or its deposit at `origin_hotkey`, to another coldkey's balance, or its deposit at `destination_hotkey`: at least 0.1 gamma, leaving none or at least as much. A deposit that does not exist opens with no daily spend cap, only at a hotkey no other coldkey owns and while `destination_coldkey` holds fewer than 32 across subnets, its own included, and has no coldkey swap underway. A transfer that empties a source deposit closes it.
+
 ### `transferStake(destination_coldkey: AccountId, hotkey: AccountId, origin_netuid: NetUid, destination_netuid: NetUid, alpha_amount: AlphaBalance)`
 
 - **interface**: `api.tx.subtensorModule.transferStake`
@@ -3693,6 +3703,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
     **Events:**
 
     Emits a `SymbolUpdated` event on success.
+
+### `withdrawGamma(hotkey: AccountId, netuid: NetUid, amount: GammaBalance)`
+
+- **interface**: `api.tx.subtensorModule.withdrawGamma`
+- **summary**: Moves up to `amount` gamma from the signer's deposit at `hotkey` to its balance on `netuid`: the whole deposit, or at least 0.1 gamma leaving at least as much. A withdrawal that empties the deposit closes it.
 
 
 ## `sudo` {#pallet-sudo}

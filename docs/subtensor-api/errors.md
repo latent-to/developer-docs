@@ -8,7 +8,7 @@ description: "This page contains error variants returned by the Subtensor runtim
 This page contains error variants returned by the Subtensor runtime. Accessible via `api.errors.<Pallet>.<ErrorName>`.
 
 :::info
-Generated from Subtensor runtime spec version **497**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **498**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -1586,12 +1586,12 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `EmissionWeightIndexOutOfRange`
 
 - **interface**: `api.errors.subtensorModule.EmissionWeightIndexOutOfRange`
-- **summary**: `set_subnet_emission_weights`: valid slots are 0 burn, 1 recycle, 2 owner, 3 validator, 4 miner. Higher (gamma) slots are reserved and not yet settable.
+- **summary**: `set_subnet_emission_weights`: valid slots are 0 burn, 1 recycle, 2 owner, 3 validator, 4 miner. Gamma shares are set with `set_subnet_emission_weights_v2`.
 
 ### `EmissionWeightsDoNotSumToOne`
 
 - **interface**: `api.errors.subtensorModule.EmissionWeightsDoNotSumToOne`
-- **summary**: `set_subnet_emission_weights`: after merging with the current vector the five slots must sum to exactly one (`u64::MAX` parts). Renormalize before resubmitting; `btcli subnets emission set-value` does this automatically.
+- **summary**: The five slots and the gamma shares must sum to exactly one (`u64::MAX` parts): the merged vector and the subnet's shares for `set_subnet_emission_weights`, the split given for `_v2`. `btcli subnets emission set-value` renormalizes before submitting.
 
 ### `EmissionWeightsLengthMismatch`
 
@@ -1646,7 +1646,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `GammaDepositDailySpendCapMismatch`
 
 - **interface**: `api.errors.subtensorModule.GammaDepositDailySpendCapMismatch`
-- **summary**: A mint named a daily spend cap other than its gamma deposit's.
+- **summary**: A mint or deposit named a daily spend cap other than its gamma deposit's, or a move would put gamma under a looser cap than its deposit's.
 
 ### `GammaDepositDoesNotExist`
 
@@ -1746,7 +1746,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `InsufficientGammaBalance`
 
 - **interface**: `api.errors.subtensorModule.InsufficientGammaBalance`
-- **summary**: The gamma deposit's balance is below the amount.
+- **summary**: The gamma deposit's balance, or the coldkey's gamma balance, is below the amount.
 
 ### `InsufficientLiquidity`
 
@@ -2201,7 +2201,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `TooManyGammaDeposits`
 
 - **interface**: `api.errors.subtensorModule.TooManyGammaDeposits`
-- **summary**: The coldkey would hold more than 64 gamma deposits on this subnet.
+- **summary**: The coldkey would exceed 64 gamma deposits on this subnet, or 32 in all if another opens one.
 
 ### `TooManyGammaShares`
 
