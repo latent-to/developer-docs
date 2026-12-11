@@ -8,7 +8,7 @@ description: "This page contains storage query definitions for the Subtensor run
 This page contains storage query definitions for the Subtensor runtime. Accessible via `api.query.<Pallet>.<storage_item>`.
 
 :::info
-Generated from Subtensor runtime spec version **497**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **502**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -28,6 +28,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **[limitOrders](#pallet-limitorders)**
 - **[mevShield](#pallet-mevshield)**
 - **[multisig](#pallet-multisig)**
+- **[pqKeys](#pallet-pqkeys)**
 - **[preimage](#pallet-preimage)**
 - **[proxy](#pallet-proxy)**
 - **[randomnessCollectiveFlip](#pallet-randomnesscollectiveflip)**
@@ -43,6 +44,12 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 ## `adminUtils` {#pallet-adminutils}
 
+### `authorityAccount(PqAuthorityId)`: `AccountId32`
+
+- **interface**: `api.query.adminUtils.authorityAccount`
+- **modifier**: `Optional`
+- **summary**: Explicit economic account associated with an Aura authority.
+
 ### `hashedAccountsEnabled`: `bool`
 
 - **interface**: `api.query.adminUtils.hashedAccountsEnabled`
@@ -53,6 +60,41 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.query.adminUtils.palletVersion`
 - **modifier**: `Required`
 - **summary**: Returns the current pallet version from storage
+
+### `pendingAuraAccounts`: `(u64,Vec<(SubtensorPqConsensusPqAuthorityId,AccountId32)>)`
+
+- **interface**: `api.query.adminUtils.pendingAuraAccounts`
+- **modifier**: `Optional`
+- **summary**: Staged Aura authority-to-account mappings waiting to commit at `enact_slot`.
+
+### `pendingGrandpaRotation`: `(u32,Vec<(SubtensorPqConsensusPqAuthorityId,u64)>,bool)`
+
+- **interface**: `api.query.adminUtils.pendingGrandpaRotation`
+- **modifier**: `Optional`
+- **summary**: Pending non-forced PQ GRANDPA rotation waiting to signal with `delay == 0` at `enact_at`. Tuple fields: `(enact_at, next_authorities, is_initial_pq)`.
+
+### `pqAuraFromSlot`: `Slot`
+
+- **interface**: `api.query.adminUtils.pqAuraFromSlot`
+- **modifier**: `Optional`
+- **summary**: First Aura slot whose seals must be SLH-DSA-SHAKE-128s.
+
+### `pqAuthorityRegistrations`: `Vec<PalletAdminUtilsPqAuthorityRegistration>`
+
+- **interface**: `api.query.adminUtils.pqAuthorityRegistrations`
+- **summary**: PQ authority pairs staged by PoP-checked registration.
+
+### `pqGrandpaFromSetId`: `u64`
+
+- **interface**: `api.query.adminUtils.pqGrandpaFromSetId`
+- **modifier**: `Optional`
+- **summary**: First GRANDPA authority set whose signatures must be SLH-DSA-SHAKE-128s.
+
+### `pqPreviousActivation`: `(Option<u64>,Option<u64>)`
+
+- **interface**: `api.query.adminUtils.pqPreviousActivation`
+- **modifier**: `Optional`
+- **summary**: Activation boundaries before the pending rotation, restored independently on cancellation.
 
 ### `precompileEnable(PrecompileEnum)`: `bool`
 
@@ -86,7 +128,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 ## `aura` {#pallet-aura}
 
-### `authorities`: `Vec<SpConsensusAuraSr25519AppSr25519Public>`
+### `authorities`: `Vec<SubtensorPqConsensusPqAuthorityId>`
 
 - **interface**: `api.query.aura.authorities`
 - **summary**: The current authority set.
@@ -103,6 +145,12 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.query.aura.palletVersion`
 - **modifier**: `Required`
 - **summary**: Returns the current pallet version from storage
+
+### `pendingAuthorities`: `(u64,Vec<SubtensorPqConsensusPqAuthorityId>)`
+
+- **interface**: `api.query.aura.pendingAuthorities`
+- **modifier**: `Optional`
+- **summary**: Scheduled authority set waiting to activate at or after the given slot.
 
 
 ## `balances` {#pallet-balances}
@@ -585,7 +633,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 ## `grandpa` {#pallet-grandpa}
 
-### `authorities`: `Vec<(SpConsensusGrandpaAppPublic,u64)>`
+### `authorities`: `Vec<(SubtensorPqConsensusPqAuthorityId,u64)>`
 
 - **interface**: `api.query.grandpa.authorities`
 - **summary**: The current list of authorities.
@@ -649,6 +697,12 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **modifier**: `Optional`
 - **summary**: Immutable protection, including after a pure proxy is killed.
 
+### `derivedPqVerification`: `(u8,Option<AccountId32>,bool)`
+
+- **interface**: `api.query.hashedAccounts.derivedPqVerification`
+- **modifier**: `Optional`
+- **summary**: Cursor for upgrading immutable, pre-version-1 derived quorum records. The tuple stores the dependency depth, last visited account and whether a later pass must visit deeper records.
+
 ### `evmAliases([u8;20])`: `AccountId32`
 
 - **interface**: `api.query.hashedAccounts.evmAliases`
@@ -671,6 +725,18 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.query.hashedAccounts.palletVersion`
 - **modifier**: `Required`
 - **summary**: Returns the current pallet version from storage
+
+### `statelessPqAuthorities(AccountId32)`: `Null`
+
+- **interface**: `api.query.hashedAccounts.statelessPqAuthorities`
+- **modifier**: `Optional`
+- **summary**: Stateless fixed PQ keys (`FixedMlDsa65`, `FixedFalcon512`, `FixedFalcon1024`) that have opted into creating protected derived accounts, recording their PQ security floor on-chain without converting them into registered rotating identities.
+
+### `verifiedDerivedPq(AccountId32)`: `Null`
+
+- **interface**: `api.query.hashedAccounts.verifiedDerivedPq`
+- **modifier**: `Optional`
+- **summary**: Immutable derived records whose quorum was verified with scheme-aware external authority checks. Older records retain their original encoding.
 
 
 ## `limitOrders` {#pallet-limitorders}
@@ -712,7 +778,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 ## `mevShield` {#pallet-mevshield}
 
-### `authorKeys(Public)`: `Bytes`
+### `authorKeys(PqAuthorityId)`: `Bytes`
 
 - **interface**: `api.query.mevShield.authorKeys`
 - **modifier**: `Optional`
@@ -738,6 +804,12 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.query.mevShield.hasMigrationRun`
 - **summary**: Stores whether some migration has been run.
+
+### `lastAnnouncedBlock`: `u32`
+
+- **interface**: `api.query.mevShield.lastAnnouncedBlock`
+- **modifier**: `Optional`
+- **summary**: Block number of the last `announce_next_key` inherent to enforce once-per-block execution.
 
 ### `maxExtrinsicWeight`: `u64`
 
@@ -809,6 +881,93 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.query.multisig.palletVersion`
 - **modifier**: `Required`
 - **summary**: Returns the current pallet version from storage
+
+
+## `pqKeys` {#pallet-pqkeys}
+
+### `bindingH160OfAccount(AccountId32)`: `H160`
+
+- **interface**: `api.query.pqKeys.bindingH160OfAccount`
+- **modifier**: `Optional`
+- **summary**: Reverse lookup for bound H160 backing accounts whose addresses cannot be derived.
+
+### `bindingIndexProgress`: `H160IndexProgress`
+
+- **interface**: `api.query.pqKeys.bindingIndexProgress`
+- **modifier**: `Optional`
+- **summary**: Backfill progress for historical revealed and rotating H160 bindings.
+
+### `commitmentIndexRepair`: `Option`
+
+- **interface**: `api.query.pqKeys.commitmentIndexRepair`
+- **modifier**: `Optional`
+- **summary**: Present while indexing pre-v1 H160 commitments. The stored address is the last processed key, or None before the first page.
+
+### `ecFrozen`: `bool`
+
+- **interface**: `api.query.pqKeys.ecFrozen`
+- **summary**: Freezes all sr25519, ed25519 and ECDSA account authentication.
+
+### `migratedAccounts(AccountId32)`: `Null`
+
+- **interface**: `api.query.pqKeys.migratedAccounts`
+- **modifier**: `Optional`
+- **summary**: Accounts migrated in place to `HashedAccounts` V1 rotating wallets via ZK seed proof.
+
+### `migratedH160(H160)`: `AccountId32`
+
+- **interface**: `api.query.pqKeys.migratedH160`
+- **modifier**: `Optional`
+- **summary**: Ethereum H160 addresses migrated in place to `HashedAccounts` V1 rotating wallets.
+
+### `migrationsBlockNumber`: `u32`
+
+- **interface**: `api.query.pqKeys.migrationsBlockNumber`
+- **summary**: Block number paired with the migration count.
+
+### `migrationsThisBlock`: `u32`
+
+- **interface**: `api.query.pqKeys.migrationsThisBlock`
+- **summary**: Number of successful fee-free unsigned migrations in this block.
+
+### `palletVersion`: `u16`
+
+- **interface**: `api.query.pqKeys.palletVersion`
+- **modifier**: `Required`
+- **summary**: Returns the current pallet version from storage
+
+### `pqCommitmentAccountOfH160(H160)`: `AccountId32`
+
+- **interface**: `api.query.pqKeys.pqCommitmentAccountOfH160`
+- **modifier**: `Optional`
+
+### `pqCommitmentH160OfAccount(AccountId32)`: `H160`
+
+- **interface**: `api.query.pqKeys.pqCommitmentH160OfAccount`
+- **modifier**: `Optional`
+- **summary**: Both directions are explicit: rotation and reveal never scan the H160 keyspace.
+
+### `pqCommitmentOf(AccountId32)`: `KeyCommitment`
+
+- **interface**: `api.query.pqKeys.pqCommitmentOf`
+- **modifier**: `Optional`
+- **summary**: Sibling maps preserve the encoding of existing revealed ML-DSA bindings.
+
+### `pqCommitmentOfH160(H160)`: `KeyCommitment`
+
+- **interface**: `api.query.pqKeys.pqCommitmentOfH160`
+- **modifier**: `Optional`
+
+### `pqKeyOf(AccountId32)`: `BoundPqKey`
+
+- **interface**: `api.query.pqKeys.pqKeyOf`
+- **modifier**: `Optional`
+
+### `pqKeyOfH160(H160)`: `BoundPqKey`
+
+- **interface**: `api.query.pqKeys.pqKeyOfH160`
+- **modifier**: `Optional`
+- **summary**: The immutable Ethereum address binding. The seed-proof migration must call `do_bind_h160` too, keeping this storage layout and all invariants.
 
 
 ## `preimage` {#pallet-preimage}
@@ -1208,7 +1367,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.query.subtensorModule.basketRowsOpenedAt`
 - **modifier**: `Optional`
-- **summary**: MAP ( validator_hotkey ) --> `(block, extrinsic_index)` of the last transaction in which the fund got a row that its single-hotkey claim weight had not counted: by a `swap_basket` buy, a hotkey swap, or a coldkey swap into the escrow account. `claim_root_with_hotkey` declares its weight from the fund's rows before the transaction runs, so a claim later in that same transaction is refused (`RootClaimTooHeavy`). A hotkey swap removes the record of the old hotkey.
+- **summary**: MAP ( validator_hotkey ) --> `(block, extrinsic_index)` of the last transaction in which a `swap_basket` buy or a hotkey swap gave the fund a row that its single-hotkey claim weight had not counted. `claim_root_with_hotkey` declares its weight from the fund's rows before the transaction runs, so a claim later in that same transaction is refused (`RootClaimTooHeavy`). A hotkey swap removes the record of the old hotkey.
 
 ### `basketShares(AccountId32)`: `u64`
 
@@ -1616,6 +1775,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.query.subtensorModule.flowNormExponent`
 - **summary**: ITEM --> Flow Normalization Exponent (p)
 
+### `gammaBalances(u16, AccountId32)`: `GammaBalance`
+
+- **interface**: `api.query.subtensorModule.gammaBalances`
+- **summary**: DMAP ( netuid, coldkey ) --> gamma | The coldkey's gamma on the subnet held at no hotkey.
+
 ### `gammaDeposits(u16, AccountId32)`: `GammaDeposit`
 
 - **interface**: `api.query.subtensorModule.gammaDeposits`
@@ -1636,6 +1800,12 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.query.subtensorModule.hasMigrationRun`
 - **summary**: Storage for migration run status
+
+### `hotkeyDisassociatedAt(AccountId32)`: `u64`
+
+- **interface**: `api.query.subtensorModule.hotkeyDisassociatedAt`
+- **modifier**: `Optional`
+- **summary**: MAP ( hotkey ) --> block_number | Last block at which `hotkey` was disassociated from its coldkey. Used at pending-child activation to invalidate any incoming `PendingChildKeys` entry scheduled before the release.
 
 ### `hotkeyLock(u16, AccountId32)`: `LockState`
 
@@ -2345,7 +2515,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `subnetEmissionWeights(NetUid)`: `Vec<u64>`
 
 - **interface**: `api.query.subtensorModule.subnetEmissionWeights`
-- **summary**: MAP ( netuid ) --> `[burn, recycle, owner, validator, miner]` in `u64::MAX` parts, summing to exactly one. See `subnets::emission_weights`.
+- **summary**: MAP ( netuid ) --> `[burn, recycle, owner, validator, miner]` in `u64::MAX` parts, summing to one less the subnet's gamma shares. See `subnets::emission_weights`.
 
 ### `subnetEmissionWeightsRateLimit`: `u64`
 
