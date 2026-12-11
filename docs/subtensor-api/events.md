@@ -8,7 +8,7 @@ description: "The following page contains runtime events emitted by the Subtenso
 The following page contains runtime events emitted by the Subtensor runtime. Accessible via `api.events.<Pallet>.<EventName>`.
 
 :::info
-Generated from Subtensor runtime spec version **497**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **502**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -25,6 +25,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **[limitOrders](#pallet-limitorders)**
 - **[mevShield](#pallet-mevshield)**
 - **[multisig](#pallet-multisig)**
+- **[pqKeys](#pallet-pqkeys)**
 - **[preimage](#pallet-preimage)**
 - **[proxy](#pallet-proxy)**
 - **[safeMode](#pallet-safemode)**
@@ -132,6 +133,36 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.events.adminUtils.HashedAccountsToggled`
 - **summary**: Hashed account registration and authorization were toggled.
+
+### `PqAuthorityRegistered(AccountId, AuthorityId, sp_consensus_grandpa::AuthorityId)`
+
+- **interface**: `api.events.adminUtils.PqAuthorityRegistered`
+- **summary**: A PQ authority pair was staged with verified proofs of possession.
+
+### `PqAuthorityRegistrationsCleared()`
+
+- **interface**: `api.events.adminUtils.PqAuthorityRegistrationsCleared`
+- **summary**: All staged PQ authority registrations were cleared.
+
+### `PqAuthorityRemoved(AuthorityId)`
+
+- **interface**: `api.events.adminUtils.PqAuthorityRemoved`
+- **summary**: A single staged PQ authority registration was removed.
+
+### `PqConsensusActivated(Slot, SetId, u32)`
+
+- **interface**: `api.events.adminUtils.PqConsensusActivated`
+- **summary**: PQ Aura and GRANDPA activation was scheduled.
+
+### `PqConsensusActivationCancelled()`
+
+- **interface**: `api.events.adminUtils.PqConsensusActivationCancelled`
+- **summary**: Pending PQ activation was reversed before enactment or GRANDPA signaling.
+
+### `PqConsensusForceActivated(Slot, SetId, u32, u32)`
+
+- **interface**: `api.events.adminUtils.PqConsensusForceActivated`
+- **summary**: Forced PQ Aura and GRANDPA consensus recovery was scheduled.
 
 ### `PrecompileUpdated(PrecompileEnum, bool)`
 
@@ -678,6 +709,64 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **summary**: A new multisig operation has begun.
 
 
+## `pqKeys` {#pallet-pqkeys}
+
+### `AccountMigrated(AccountId, subtensor_hashed::Scheme, [u8; 32])`
+
+- **interface**: `api.events.pqKeys.AccountMigrated`
+- **summary**: An existing account migrated in place to a V1 rotating Sr25519/Ed25519 wallet.
+
+### `EcFreezeChanged(bool)`
+
+- **interface**: `api.events.pqKeys.EcFreezeChanged`
+- **summary**: The classical-authorization freeze setting changed.
+
+### `H160Migrated(sp_core::H160, AccountId, subtensor_hashed::Scheme, [u8; 32])`
+
+- **interface**: `api.events.pqKeys.H160Migrated`
+- **summary**: An existing Ethereum H160 and its mapped account migrated in place to a V1 rotating wallet.
+
+### `PqCommitmentBound(AccountId, KeyCommitment)`
+
+- **interface**: `api.events.pqKeys.PqCommitmentBound`
+- **summary**: An algorithm-tagged commitment was bound to a native account.
+
+### `PqH160Bound(sp_core::H160, AccountId, PqScheme)`
+
+- **interface**: `api.events.pqKeys.PqH160Bound`
+- **summary**: An Ethereum address and its mapped native account received a PQ binding.
+
+### `PqH160CommitmentBound(sp_core::H160, AccountId, KeyCommitment)`
+
+- **interface**: `api.events.pqKeys.PqH160CommitmentBound`
+- **summary**: An Ethereum address and its mapped native account received a commitment binding.
+
+### `PqH160KeyRevealed(sp_core::H160, AccountId, PqScheme)`
+
+- **interface**: `api.events.pqKeys.PqH160KeyRevealed`
+- **summary**: A committed PQ public key was revealed and mirrored for an Ethereum address.
+
+### `PqH160Recovered(sp_core::H160, AccountId, PqScheme)`
+
+- **interface**: `api.events.pqKeys.PqH160Recovered`
+- **summary**: Root governance bound or replaced an Ethereum H160's PQ key without an owner proof.
+
+### `PqKeyBound(AccountId, PqScheme)`
+
+- **interface**: `api.events.pqKeys.PqKeyBound`
+- **summary**: An immutable PQ key was bound to a native account.
+
+### `PqKeyRecovered(AccountId, PqScheme)`
+
+- **interface**: `api.events.pqKeys.PqKeyRecovered`
+- **summary**: Root governance bound or replaced a native account's PQ key without an owner proof.
+
+### `PqKeyRevealed(AccountId, PqScheme)`
+
+- **interface**: `api.events.pqKeys.PqKeyRevealed`
+- **summary**: A committed PQ public key was revealed and installed on a native account.
+
+
 ## `preimage` {#pallet-preimage}
 
 ### `Cleared(H256)`
@@ -1193,6 +1282,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.events.subtensorModule.GammaDepositDailySpendCapSet`
 - **summary**: A gamma deposit's daily spend cap was set.
 
+### `GammaDeposited(NetUid, AccountId, AccountId, Option<GammaBalance>, GammaBalance)`
+
+- **interface**: `api.events.subtensorModule.GammaDeposited`
+- **summary**: Gamma moved from a coldkey's balance to its deposit at a hotkey.
+
 ### `GammaDepositSpenderSet(NetUid, AccountId, AccountId, AccountId)`
 
 - **interface**: `api.events.subtensorModule.GammaDepositSpenderSet`
@@ -1222,6 +1316,21 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.events.subtensorModule.GammaSpent`
 - **summary**: A hotkey spent gamma from its deposit at a service; the gamma is burned.
+
+### `GammaTransferred(NetUid, AccountId, AccountId, Option<T::AccountId>, Option<T::AccountId>, GammaBalance)`
+
+- **interface**: `api.events.subtensorModule.GammaTransferred`
+- **summary**: Gamma sent from one coldkey to another.
+
+### `GammaWithdrawn(NetUid, AccountId, AccountId, GammaBalance)`
+
+- **interface**: `api.events.subtensorModule.GammaWithdrawn`
+- **summary**: Gamma moved from a coldkey's deposit at a hotkey to its balance.
+
+### `HotkeyDisassociated(AccountId, AccountId)`
+
+- **interface**: `api.events.subtensorModule.HotkeyDisassociated`
+- **summary**: A coldkey released a hotkey it owned.
 
 ### `HotkeySwapped(AccountId, AccountId, AccountId)`
 

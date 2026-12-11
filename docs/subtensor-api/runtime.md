@@ -8,7 +8,7 @@ description: "This page includes runtime API calls exposed by the Subtensor runt
 This page includes runtime API calls exposed by the Subtensor runtime. Accessible via `api.call.<RuntimeApi>.<method_name>`.
 
 :::info
-Generated from Subtensor runtime spec version **497**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **502**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[AccountNonceApi](#pallet-accountnonceapi)**
@@ -27,6 +27,8 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **[Metadata](#pallet-metadata)**
 - **[NeuronInfoRuntimeApi](#pallet-neuroninforuntimeapi)**
 - **[OffchainWorkerApi](#pallet-offchainworkerapi)**
+- **[PqConsensusApi](#pallet-pqconsensusapi)**
+- **[PqGrandpaConsensusApi](#pallet-pqgrandpaconsensusapi)**
 - **[ProxyFilterRuntimeApi](#pallet-proxyfilterruntimeapi)**
 - **[SessionKeys](#pallet-sessionkeys)**
 - **[ShieldApi](#pallet-shieldapi)**
@@ -370,6 +372,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 ## `GammaRuntimeApi` {#pallet-gammaruntimeapi}
 
+### `getGammaBalances(coldkey: AccountId32)`: `Vec<(NetUid, GammaBalance)>`
+
+- **interface**: `api.call.gammaRuntimeApi.getGammaBalances`
+- **summary**: The gamma a coldkey holds on no hotkey, on every subnet where it holds some.
+
 ### `getGammaDeposit(netuid: NetUid, hotkey: AccountId32)`: `Option<GammaDepositInfo>`
 
 - **interface**: `api.call.gammaRuntimeApi.getGammaDeposit`
@@ -426,7 +433,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.call.grandpaApi.currentSetId`
 - **summary**: Get current GRANDPA authority set id.
 
-### `generateKeyOwnershipProof(set_id: u64, authority_id: Public)`: `Option<OpaqueValue>`
+### `generateKeyOwnershipProof(set_id: u64, authority_id: PqAuthorityId)`: `Option<OpaqueValue>`
 
 - **interface**: `api.call.grandpaApi.generateKeyOwnershipProof`
 - **summary**: Generates a proof of key ownership for the given authority in the given set. An example usage of this module is coupled with the session historical module to prove that a given authority key is tied to a given staking identity during a specific session. Proofs of key ownership are necessary for submitting equivocation reports. NOTE: even though the API takes a `set_id` as parameter the current implementations ignore this parameter and instead rely on this method being called at the correct block height, i.e. any point at which the given set id is live on-chain. Future implementations will instead use indexed data through an offchain worker, not requiring older states to be available.
@@ -434,9 +441,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `grandpaAuthorities()`: `Vec<(Public, u64)>`
 
 - **interface**: `api.call.grandpaApi.grandpaAuthorities`
-- **summary**: Get the current GRANDPA authorities and weights. This should not change except for when changes are scheduled and the corresponding delay has passed.
-
-    When called at block B, it will return the set of authorities that should be used to finalize descendants of this block (B+1, B+2, ...). The block B itself is finalized by the authorities from block B-1.
+- **summary**: Get the current GRANDPA authorities and weights in v498-compatible raw 32-byte Ed25519 layout prior to PQ activation (empty once PQ authorities are active). PQ-aware nodes should query `PqGrandpaConsensusApi::pq_grandpa_authorities` instead.
 
 ### `submitReportEquivocationUnsignedExtrinsic(equivocation_proof: EquivocationProof, key_owner_proof: OpaqueValue)`: `Option<Null>`
 
@@ -491,6 +496,46 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.call.offchainWorkerApi.offchainWorker`
 - **summary**: Starts the off-chain task for given block header.
+
+
+## `PqConsensusApi` {#pallet-pqconsensusapi}
+
+### `auraAuthorities()`: `Vec<Vec<u8>>`
+
+- **interface**: `api.call.pqConsensusApi.auraAuthorities`
+- **summary**: Current Aura authority set as SCALE-encoded `AuthorityId` bytes.
+
+    Allows `AuraApi::authorities` to remain wire-compatible with 32-byte legacy clients prior to PQ activation while PQ-aware clients always read canonical tagged authorities.
+
+### `pendingAuraAuthorities()`: `Option<(Slot, Vec<Vec<u8>>)>`
+
+- **interface**: `api.call.pqConsensusApi.pendingAuraAuthorities`
+- **summary**: Scheduled Aura authority set waiting to activate at or after the returned slot.
+
+    Authorities are SCALE-encoded `AuthorityId` bytes.
+
+### `pqAuraFromSlot()`: `Option<Slot>`
+
+- **interface**: `api.call.pqConsensusApi.pqAuraFromSlot`
+- **summary**: Aura seals at or after this slot use the scheme on each PQ authority.
+
+
+## `PqGrandpaConsensusApi` {#pallet-pqgrandpaconsensusapi}
+
+### `pqAuraFromSlot()`: `Option<u64>`
+
+- **interface**: `api.call.pqGrandpaConsensusApi.pqAuraFromSlot`
+- **summary**: First Aura slot that must use SLH-DSA-SHAKE-128s.
+
+### `pqGrandpaAuthorities()`: `Vec<(PqAuthorityId, u64)>`
+
+- **interface**: `api.call.pqGrandpaConsensusApi.pqGrandpaAuthorities`
+- **summary**: Current GRANDPA authorities and weights in canonical `PqAuthorityId` form.
+
+### `pqGrandpaFromSetId()`: `Option<u64>`
+
+- **interface**: `api.call.pqGrandpaConsensusApi.pqGrandpaFromSetId`
+- **summary**: First GRANDPA authority set ID that must use SLH-DSA-SHAKE-128s. `None` means SLH-DSA is not activated.
 
 
 ## `ProxyFilterRuntimeApi` {#pallet-proxyfilterruntimeapi}
@@ -630,6 +675,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.call.subnetInfoRuntimeApi.getSubnetEmissionWeights`
 - **summary**: The subnet's `[burn, recycle, owner, validator, miner]` emission weight vector plus root's baseline share and the share root is paid off the top of the validator slot this block. `None` when the subnet does not exist.
+
+### `getSubnetEmissionWeightsV2(netuid: NetUid)`: `Option<SubnetEmissionWeightsInfoV2>`
+
+- **interface**: `api.call.subnetInfoRuntimeApi.getSubnetEmissionWeightsV2`
+- **summary**: `get_subnet_emission_weights` with the subnet's gamma shares: by target subnet, the part of its emission that buys that subnet's gamma. For the root subnet, which has no split, both give the default vector, and this no shares.
 
 ### `getSubnetHyperparams(netuid: NetUid)`: `Option<SubnetHyperparams>`
 

@@ -8,7 +8,7 @@ description: "The following sections contain Extrinsic methods that are part of 
 The following sections contain Extrinsic methods that are part of the Subtensor runtime. On the API, these are exposed via `api.tx.<Pallet>.<call_name>`.
 
 :::info
-Generated from Subtensor runtime spec version **497**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **502**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -25,6 +25,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **[limitOrders](#pallet-limitorders)**
 - **[mevShield](#pallet-mevshield)**
 - **[multisig](#pallet-multisig)**
+- **[pqKeys](#pallet-pqkeys)**
 - **[preimage](#pallet-preimage)**
 - **[proxy](#pallet-proxy)**
 - **[safeMode](#pallet-safemode)**
@@ -38,6 +39,36 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 ## `adminUtils` {#pallet-adminutils}
 
+### `activatePqConsensus(aura_from_slot: Slot, grandpa_change_delay: u32, expected_authorities: BoundedVec)`
+
+- **interface**: `api.tx.adminUtils.activatePqConsensus`
+- **summary**: Schedule the staged PQ authority set for delayed Aura and GRANDPA enactment, verifying an exact match against `expected_authorities` so neither a missing registration nor a leftover registration from an earlier rotation can slip in.
+
+### `cancelPqConsensusActivation()`
+
+- **interface**: `api.tx.adminUtils.cancelPqConsensusActivation`
+- **summary**: Cancel a pending non-forced PQ activation before Aura enacts or GRANDPA signals.
+
+### `clearPqAuthorityRegistrations()`
+
+- **interface**: `api.tx.adminUtils.clearPqAuthorityRegistrations`
+- **summary**: Clear all staged PQ authority registrations without touching live authorities or accounts.
+
+### `forceActivatePqConsensus(aura_from_slot: Slot, grandpa_change_delay: u32, median_last_finalized: u32, expected_authorities: BoundedVec)`
+
+- **interface**: `api.tx.adminUtils.forceActivatePqConsensus`
+- **summary**: Schedule a forced PQ GRANDPA recovery alongside a coordinated Aura authority update, verifying an exact match against `expected_authorities`.
+
+### `registerPqAuthority(account: AccountId, aura: AuthorityId, aura_pop: BoundedVec<u8, ConstU32<PQ_POP_SIGNATURE_LEN>>, grandpa: sp_consensus_grandpa::AuthorityId, grandpa_pop: BoundedVec<u8, ConstU32<PQ_POP_SIGNATURE_LEN>>)`
+
+- **interface**: `api.tx.adminUtils.registerPqAuthority`
+- **summary**: Stage a PQ authority pair and its economic account after real PoP checks.
+
+### `removePqAuthority(aura: AuthorityId)`
+
+- **interface**: `api.tx.adminUtils.removePqAuthority`
+- **summary**: Remove a single staged PQ authority registration by Aura key without touching live accounts.
+
 ### `scheduleGrandpaChange(next_authorities: AuthorityList, in_blocks: u32, forced: Option<BlockNumberFor<T>>)`
 
 - **interface**: `api.tx.adminUtils.scheduleGrandpaChange`
@@ -50,6 +81,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
     If the `forced` parameter is defined, this indicates that the current set has been synchronously determined to be offline. The given block number indicates the median last finalized block number and it should be used as the canon block when starting the new grandpa voter.
 
     No change should be signaled while any change is pending. Returns an error if a change is already pending.
+
+### `scheduleLegacyGrandpaChange(next_authorities: sp_consensus_grandpa::LegacyAuthorityList, in_blocks: u32, forced: Option<BlockNumberFor<T>>)`
+
+- **interface**: `api.tx.adminUtils.scheduleLegacyGrandpaChange`
+- **summary**: Execute a GRANDPA rotation encoded with the original Ed25519 authority list.
 
 ### `sudoSetActivityCutoff(netuid: NetUid, activity_cutoff: u16)`
 
@@ -629,7 +665,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.tx.adminUtils.sudoSetSubnetEmissionWeights`
 - **summary**: Sets entries of a subnet's emission weight vector `[burn, recycle, owner, validator, miner]`, each a `u64` share of `u64::MAX`.
 
-    `uids` names the slots to write and `values` their new shares; slots that are not named keep their current value (burn and recycle are always zero in v1). The merged vector must satisfy every rule, each of which has its own error: burn = 0, recycle = 0, `0 ≤ owner ≤ 33%` (lease-created subnets `≥ 18%`), `validator ≤ 50%`, `miner ≥ 33%`, and the five slots must sum to exactly `u64::MAX`.
+    `uids` names the slots to write and `values` their new shares; slots that are not named keep their current value, and so do the subnet's gamma shares. The merged vector must satisfy every rule, each of which has its own error: `burn + recycle ≤ 33%`, `0 ≤ owner ≤ 33%` (lease-created subnets `≥ 18%`), `validator ≤ 50%`, `miner ≥ 33%`, and the five slots and the gamma shares must sum to exactly `u64::MAX`.
 
     Root is paid its baseline share of the subnet's emission (what root earns with the default validator share and the global `TaoWeight`) off the top of the validator slot every block, capped at the slot; alpha validators get the rest. The call fails if the new validator share is at or below that baseline right now. Callable by the subnet owner under the configured per-subnet rate limit (the first call is never rate-limited) or root (no rate limit). Both respect the admin freeze window.
 
@@ -820,6 +856,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.tx.adminUtils.swapAuthorities`
 - **summary**: The extrinsic sets the new authorities for Aura consensus. It is only callable by the root account. The extrinsic will call the Aura pallet to change the authorities.
+
+### `swapLegacyAuthorities(new_authorities: BoundedVec<[u8; 32], T::MaxAuthorities>)`
+
+- **interface**: `api.tx.adminUtils.swapLegacyAuthorities`
+- **summary**: Execute an Aura rotation encoded before tagged consensus keys were introduced.
 
 
 ## `balances` {#pallet-balances}
@@ -1573,6 +1614,88 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **summary**: Adjust an existing off-curve operation's ordinary multisig deposit.
 
 
+## `pqKeys` {#pallet-pqkeys}
+
+### `bindH160WithCommitment(address: sp_core::H160, commitment: KeyCommitment, eth_signature: [u8; 65])`
+
+- **interface**: `api.tx.pqKeys.bindH160WithCommitment`
+
+### `bindH160WithEcSignature(address: sp_core::H160, scheme: PqScheme, pq_public: BoundedVec<u8, T::MaxPqPublicKeyLen>, eth_signature: [u8; 65], pq_signature: BoundedVec<u8, ConstU32<ML_DSA_65_SIGNATURE_LEN>>)`
+
+- **interface**: `api.tx.pqKeys.bindH160WithEcSignature`
+- **summary**: Authorize an H160 using its Ethereum ECDSA key and the new ML-DSA key. Both signatures are checked in unsigned validation and again in dispatch.
+
+### `bindSudoPqKey(scheme: PqScheme, pq_public: BoundedVec<u8, T::MaxPqPublicKeyLen>, pq_signature: BoundedVec<u8, ConstU32<SLH_DSA_SHAKE_128S_SIGNATURE_LEN>>)`
+
+- **interface**: `api.tx.pqKeys.bindSudoPqKey`
+- **summary**: Root-only binding of a PQ key (`MlDsa44`, `MlDsa65`, or `SlhDsaShake128s`) to the active `Sudo::Key` account, requiring a PQ possession signature.
+
+### `bindWithCommitment(commitment: KeyCommitment)`
+
+- **interface**: `api.tx.pqKeys.bindWithCommitment`
+- **summary**: Bind to an algorithm-tagged commitment before the EC freeze. The signed origin authorizes this account; no separate key-possession proof is required.
+
+### `bindWithEcSignature(scheme: PqScheme, pq_public: BoundedVec<u8, T::MaxPqPublicKeyLen>, pq_signature: BoundedVec<u8, ConstU32<SLH_DSA_SHAKE_128S_SIGNATURE_LEN>>)`
+
+- **interface**: `api.tx.pqKeys.bindWithEcSignature`
+- **summary**: Pre-freeze opt-in PQ key binding for custody and derived keys; unavailable after a freeze.
+
+### `evmCall(source: sp_core::H160, target: sp_core::H160, input: Vec<u8>, value: sp_core::U256, gas_limit: u64, max_fee_per_gas: sp_core::U256, max_priority_fee_per_gas: Option<sp_core::U256>, access_list: Vec<(sp_core::H160, Vec<sp_core::H256>)>)`
+
+- **interface**: `api.tx.pqKeys.evmCall`
+- **summary**: Execute as the bound H160. The outer PQ signature, nonce and ordinary transaction fees are checked by Executive; EVM gas is charged by the runner.
+
+### `evmCreate(source: sp_core::H160, init: Vec<u8>, value: sp_core::U256, gas_limit: u64, max_fee_per_gas: sp_core::U256, max_priority_fee_per_gas: Option<sp_core::U256>, access_list: Vec<(sp_core::H160, Vec<sp_core::H256>)>)`
+
+- **interface**: `api.tx.pqKeys.evmCreate`
+- **summary**: Deploy a contract via CREATE as the bound H160. The outer PQ signature, nonce and ordinary transaction fees are checked by Executive; EVM gas is charged by the runner.
+
+### `evmCreate2(source: sp_core::H160, init: Vec<u8>, salt: sp_core::H256, value: sp_core::U256, gas_limit: u64, max_fee_per_gas: sp_core::U256, max_priority_fee_per_gas: Option<sp_core::U256>, access_list: Vec<(sp_core::H160, Vec<sp_core::H256>)>)`
+
+- **interface**: `api.tx.pqKeys.evmCreate2`
+- **summary**: Deploy a contract via CREATE2 as the bound H160. The outer PQ signature, nonce and ordinary transaction fees are checked by Executive; EVM gas is charged by the runner.
+
+### `governanceRecover(target: RecoveryTarget, scheme: PqScheme, pq_public: BoundedVec<u8, T::MaxPqPublicKeyLen>)`
+
+- **interface**: `api.tx.pqKeys.governanceRecover`
+- **summary**: Root-only emergency recovery that binds or replaces a PQ key without an owner proof.
+
+    Supports accounts that lost their seed after an EC freeze, Safes / EVM smart contracts (preserving non-EIP-7702 contract bytecode while clearing any EIP-7702 delegation), and `EvmAliases` / `HashedAccounts` accounts. Available regardless of `EcFrozen`.
+
+### `migrateH160WithCommitment(address: sp_core::H160, commitment: KeyCommitment, proof: BoundedVec<u8, T::MaxMigrationProofLen>)`
+
+- **interface**: `api.tx.pqKeys.migrateH160WithCommitment`
+
+### `migrateH160WithProof(address: sp_core::H160, descriptor: subtensor_hashed::Descriptor, proof: BoundedVec<u8, T::MaxMigrationProofLen>)`
+
+- **interface**: `api.tx.pqKeys.migrateH160WithProof`
+- **summary**: Self-authorizing EVM seed proof; active only during `EcFrozen`. Migrates the existing Ethereum H160 and its mapped account in place to a `HashedAccounts` V1 rotating Sr25519 or Ed25519 wallet.
+
+### `migrateWithCommitment(address: AccountId, commitment: KeyCommitment, proof: BoundedVec<u8, T::MaxMigrationProofLen>)`
+
+- **interface**: `api.tx.pqKeys.migrateWithCommitment`
+- **summary**: Commit to any supported target through the mini-secret proof. Legacy calls are retained.
+
+### `migrateWithProof(address: AccountId, descriptor: subtensor_hashed::Descriptor, proof: BoundedVec<u8, T::MaxMigrationProofLen>)`
+
+- **interface**: `api.tx.pqKeys.migrateWithProof`
+- **summary**: Self-authorizing mini-secret / SURI ownership proof; active only during `EcFrozen`. Migrates the existing permanent `AccountId` in place to a `HashedAccounts` V1 rotating Sr25519 or Ed25519 wallet. Pays no fee; `MaxMigrationsPerBlock` limits spam.
+
+### `migrateWithSeedCommitment(address: AccountId, statement: SeedStatement, commitment: KeyCommitment, proof: BoundedVec<u8, T::MaxMigrationProofLen>)`
+
+- **interface**: `api.tx.pqKeys.migrateWithSeedCommitment`
+
+### `migrateWithSeedProof(address: AccountId, statement: SeedStatement, descriptor: subtensor_hashed::Descriptor, proof: BoundedVec<u8, T::MaxMigrationProofLen>)`
+
+- **interface**: `api.tx.pqKeys.migrateWithSeedProof`
+- **summary**: Self-authorizing Ledger seed proof; active only during `EcFrozen`. Migrates the existing permanent `AccountId` in place to a `HashedAccounts` V1 rotating Sr25519 or Ed25519 wallet.
+
+### `setEcFrozen(frozen: bool)`
+
+- **interface**: `api.tx.pqKeys.setEcFrozen`
+- **summary**: Enable or disable classical-key account authentication and EC-signed binding. Existing proof-based migrations remain available in either state.
+
+
 ## `preimage` {#pallet-preimage}
 
 ### `ensureUpdated(hashes: Vec<T::Hash>)`
@@ -2049,28 +2172,20 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `announceColdkeySwap(new_coldkey_hash: H256)`
 
 - **interface**: `api.tx.subtensorModule.announceColdkeySwap`
-- **summary**: Announces a coldkey swap using the BlakeTwo256 hash of the new coldkey.
+- **summary**: Announced coldkey swaps are closed to new announcements.
 
-    Legacy commitment path: keeps the destination secret until `swap_coldkey_announced` reveals it. Does **not** validate or reserve the destination (that requires cleartext — use [`Self::announce_coldkey_swap_v2`]). Prefer V2 for merges into already-used destinations and for pre-fee admission checks.
+    **Note:**
 
-    It can be reannounced after a delay of `ColdkeySwapReannouncementDelay` following the first valid execution block of the original announcement.
-
-    The dispatch origin of this call must be the original coldkey that made the announcement.
-
-    - `new_coldkey_hash`: BlakeTwo256 hash of the destination coldkey.
-
-    The `ColdkeySwapAnnounced` event is emitted on successful announcement.
+    This function is deprecated; please migrate to `swap_coldkey`. Announcements made before it closed can still be executed, disputed or cleared.
 
 ### `announceColdkeySwapV2(new_coldkey: AccountId)`
 
 - **interface**: `api.tx.subtensorModule.announceColdkeySwapV2`
-- **summary**: Announces a coldkey swap with the cleartext destination account.
+- **summary**: Announced coldkey swaps are closed to new announcements.
 
-    Validates the destination (and combined swap work) before charging the announcement fee, then exclusively reserves that account for the delay so a third party cannot register it as a hotkey. The on-chain announcement stores a BlakeTwo256 commitment to the destination and its policy-import eligibility at announcement time. Every call creates or renews that reservation, so every call pays the key-swap cost, including reannouncements.
+    **Note:**
 
-    Prefer this over [`Self::announce_coldkey_swap`] when merging into an already-used coldkey or when pre-fee refusal of bad destinations matters.
-
-    - `new_coldkey`: Destination coldkey (validated before any fee).
+    This function is deprecated; please migrate to `swap_coldkey`. Announcements made before it closed can still be executed, disputed or cleared.
 
 ### `associateEvmKey(netuid: NetUid, evm_key: H160, block_number: u64, signature: Signature)`
 
@@ -2104,6 +2219,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
     **Events:**
 
     May emit a `EvmKeyAssociated` event on success
+
+### `associatePqEvmKey(netuid: NetUid, hotkey: AccountId, evm_key: H160)`
+
+- **interface**: `api.tx.subtensorModule.associatePqEvmKey`
+- **summary**: Associate a migrated H160 with its registered validator hotkey. The hotkey and the H160's mapped account must approve a two-of-two multisig. A shared hotkey and mapped account may sign directly.
 
 ### `batchCommitWeights(netuids: Vec<Compact<NetUid>>, commit_hashes: Vec<H256>)`
 
@@ -2422,6 +2542,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
     - `DelegateTakeTooLow`: The delegate is setting a take which is not lower than the previous.
 
+### `depositGamma(hotkey: AccountId, netuid: NetUid, amount: GammaBalance, daily_spend_cap: Option<GammaBalance>)`
+
+- **interface**: `api.tx.subtensorModule.depositGamma`
+- **summary**: Moves up to `amount` gamma from the signer's balance on `netuid` to its deposit at `hotkey`, which must have `daily_spend_cap` when it is given, or opens with it, `None` being no cap. The amount is the whole balance, or at least 0.1 gamma leaving at least as much.
+
 ### `disableVotingPowerTracking(netuid: NetUid)`
 
 - **interface**: `api.tx.subtensorModule.disableVotingPowerTracking`
@@ -2439,6 +2564,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
     - `SubnetNotExist`: If the subnet does not exist.
     - `NotSubnetOwner`: If the caller is not the subnet owner or root.
     - `VotingPowerTrackingNotEnabled`: If voting power tracking is not enabled.
+
+### `disassociateHotkey(hotkey: AccountId)`
+
+- **interface**: `api.tx.subtensorModule.disassociateHotkey`
+- **summary**: Releases a hotkey the signer owns so any coldkey can associate it. The reverse of `try_associate_hotkey`, refused while anything still refers to the hotkey: stake, a registration, children, take, a root fund or claim, an auto-stake route, swap lineage, voting power, a lease payout, a gamma deposit, a service, collateral or a lock.
 
 ### `disputeColdkeySwap()`
 
@@ -2529,7 +2659,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `moveGamma(origin_hotkey: AccountId, destination_hotkey: AccountId, netuid: NetUid, amount: GammaBalance)`
 
 - **interface**: `api.tx.subtensorModule.moveGamma`
-- **summary**: Moves up to `amount` gamma from the signer's deposit at `origin_hotkey` to `destination_hotkey`: the whole balance, or at least 0.1 gamma leaving at least as much. A move that empties the origin closes it.
+- **summary**: Moves up to `amount` gamma from the signer's deposit at `origin_hotkey` to `destination_hotkey`: the whole balance, or at least 0.1 gamma leaving at least as much. A move that empties the origin closes it. A destination that has a deposit must have a daily spend cap no looser than the origin's.
 
 ### `moveLock(destination_hotkey: AccountId, netuid: NetUid)`
 
@@ -2756,7 +2886,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.tx.subtensorModule.resetColdkeySwapKeepLocked`
 - **summary**: Reset a coldkey swap while retaining its recovery lock.
 
-    Clears the announcement and active dispute. The coldkey may announce again, dispute, execute the new swap, or submit an encrypted transaction, but cannot clear the announcement to unlock itself or make unrelated calls. Uses the existing dispute entry with block zero.
+    Clears the announcement and active dispute. New announcements are closed, so the coldkey can only submit encrypted transactions and remove its own proxy announcements until a full reset. Uses the existing dispute entry with block zero.
 
     The dispatch origin of this call must be root.
 
@@ -2854,7 +2984,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
     **Note:**
 
-    This function is deprecated; please migrate to `announce_coldkey_swap` / `coldkey_swap`.
+    This function is deprecated; please migrate to `swap_coldkey`.
 
 ### `serveAxon(netuid: NetUid, version: u32, ip: u128, port: u16, ip_type: u8, protocol: u8, placeholder1: u8, placeholder2: u8)`
 
@@ -3407,12 +3537,16 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
     Each tuple is `(origin_netuid, destination_netuid, amount, min_amount_out)`.
 
-### `swapColdkey(old_coldkey: AccountId, new_coldkey: AccountId, swap_cost: TaoBalance)`
+### `swapColdkey(destination_coldkey: AccountId)`
 
 - **interface**: `api.tx.subtensorModule.swapColdkey`
-- **summary**: Performs an arbitrary coldkey swap for any coldkey.
+- **summary**: Swaps the signing coldkey to `destination_coldkey` after charging the key swap cost.
 
-    Only callable by root as it doesn't require an announcement and can be used to swap any coldkey.
+    The required field name differs from the former Root-only call so legacy named arguments fail to encode instead of changing which coldkey is swapped.
+
+    Moves the coldkey's balance, stake, locks, subnets and hotkeys in one call.
+
+    The `ColdkeySwapped` event is emitted on successful swap.
 
 ### `swapColdkeyAnnounced(new_coldkey: AccountId)`
 
@@ -3531,6 +3665,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
     - `lease_id`: The ID of the lease to terminate.
 
     - `hotkey`: The hotkey of the beneficiary to mark as subnet owner hotkey.
+
+### `transferGamma(destination_coldkey: AccountId, origin_hotkey: Option<T::AccountId>, destination_hotkey: Option<T::AccountId>, netuid: NetUid, amount: GammaBalance)`
+
+- **interface**: `api.tx.subtensorModule.transferGamma`
+- **summary**: Sends exactly `amount` gamma on `netuid` from the signer's balance, or its deposit at `origin_hotkey`, to another coldkey's balance, or its deposit at `destination_hotkey`: at least 0.1 gamma, leaving none or at least as much. A deposit that does not exist opens with no daily spend cap, only at a hotkey no other coldkey owns and while `destination_coldkey` holds fewer than 32 across subnets, its own included, and has no coldkey swap underway. A transfer that empties a source deposit closes it.
 
 ### `transferStake(destination_coldkey: AccountId, hotkey: AccountId, origin_netuid: NetUid, destination_netuid: NetUid, alpha_amount: AlphaBalance)`
 
@@ -3693,6 +3832,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
     **Events:**
 
     Emits a `SymbolUpdated` event on success.
+
+### `withdrawGamma(hotkey: AccountId, netuid: NetUid, amount: GammaBalance)`
+
+- **interface**: `api.tx.subtensorModule.withdrawGamma`
+- **summary**: Moves up to `amount` gamma from the signer's deposit at `hotkey` to its balance on `netuid`: the whole deposit, or at least 0.1 gamma leaving at least as much. A withdrawal that empties the deposit closes it.
 
 
 ## `sudo` {#pallet-sudo}

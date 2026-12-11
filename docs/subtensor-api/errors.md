@@ -8,7 +8,7 @@ description: "This page contains error variants returned by the Subtensor runtim
 This page contains error variants returned by the Subtensor runtime. Accessible via `api.errors.<Pallet>.<ErrorName>`.
 
 :::info
-Generated from Subtensor runtime spec version **497**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **502**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -24,6 +24,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **[limitOrders](#pallet-limitorders)**
 - **[mevShield](#pallet-mevshield)**
 - **[multisig](#pallet-multisig)**
+- **[pqKeys](#pallet-pqkeys)**
 - **[preimage](#pallet-preimage)**
 - **[proxy](#pallet-proxy)**
 - **[safeMode](#pallet-safemode)**
@@ -56,10 +57,25 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.errors.adminUtils.Deprecated`
 - **summary**: Call is deprecated
 
+### `DuplicatePqAuthority`
+
+- **interface**: `api.errors.adminUtils.DuplicatePqAuthority`
+- **summary**: Authority keys or economic accounts must be unique.
+
 ### `GrandpaChangeDelayMustBeZero`
 
 - **interface**: `api.errors.adminUtils.GrandpaChangeDelayMustBeZero`
 - **summary**: GRANDPA changes must take effect at the end of the current block.
+
+### `IncompletePqAuthoritySet`
+
+- **interface**: `api.errors.adminUtils.IncompletePqAuthoritySet`
+- **summary**: The complete current Aura set must be registered before activation.
+
+### `InvalidPqProofOfPossession`
+
+- **interface**: `api.errors.adminUtils.InvalidPqProofOfPossession`
+- **summary**: A PQ proof of possession is malformed or invalid.
 
 ### `InvalidValue`
 
@@ -110,6 +126,36 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.errors.adminUtils.POWRegistrationDisabled`
 - **summary**: POW Registration has been deprecated
+
+### `PqAuraSlotNotInFuture`
+
+- **interface**: `api.errors.adminUtils.PqAuraSlotNotInFuture`
+- **summary**: An activation slot must be strictly in the future.
+
+### `PqConsensusAlreadyActivated`
+
+- **interface**: `api.errors.adminUtils.PqConsensusAlreadyActivated`
+- **summary**: A PQ activation is already pending or has taken effect.
+
+### `PqConsensusAuthorityChangeForbidden`
+
+- **interface**: `api.errors.adminUtils.PqConsensusAuthorityChangeForbidden`
+- **summary**: Legacy authority mutation is forbidden while a PQ change is pending or active.
+
+### `PqConsensusChangeAlreadySignaled`
+
+- **interface**: `api.errors.adminUtils.PqConsensusChangeAlreadySignaled`
+- **summary**: A signaled or enacted consensus change cannot be cancelled or bypassed.
+
+### `PqGrandpaSetIdOverflow`
+
+- **interface**: `api.errors.adminUtils.PqGrandpaSetIdOverflow`
+- **summary**: GRANDPA set ID overflow.
+
+### `PqGrandpaSignalNotInFuture`
+
+- **interface**: `api.errors.adminUtils.PqGrandpaSignalNotInFuture`
+- **summary**: The GRANDPA signal must be strictly in the future.
 
 ### `SubnetDoesNotExist`
 
@@ -459,6 +505,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.errors.crowdloan.CallUnavailable`
 - **summary**: Call to dispatch was not found in the preimage storage.
 
+### `CallWeightExceeded`
+
+- **interface**: `api.errors.crowdloan.CallWeightExceeded`
+- **summary**: The stored finalization call exceeds the allowed weight budget.
+
 ### `CannotEndInPast`
 
 - **interface**: `api.errors.crowdloan.CannotEndInPast`
@@ -503,6 +554,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.errors.crowdloan.DepositTooLow`
 - **summary**: The crowdloan initial deposit is too low.
+
+### `FinalizationCallNotAllowed`
+
+- **interface**: `api.errors.crowdloan.FinalizationCallNotAllowed`
+- **summary**: This call is not allowed during Crowdloan finalization.
 
 ### `FundsNotSettled`
 
@@ -1099,6 +1155,119 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **summary**: A different timepoint was given to the multisig operation that is underway.
 
 
+## `pqKeys` {#pallet-pqkeys}
+
+### `AccountStateRequired`
+
+- **interface**: `api.errors.pqKeys.AccountStateRequired`
+- **summary**: A proof migration requires existing on-chain account state.
+
+### `AlreadyBound`
+
+- **interface**: `api.errors.pqKeys.AlreadyBound`
+- **summary**: The account already has an immutable key or commitment binding.
+
+### `BindingIndexRepairPending`
+
+- **interface**: `api.errors.pqKeys.BindingIndexRepairPending`
+- **summary**: The H160 reverse index is still being rebuilt. Retry native recovery after completion.
+
+### `BindingNotAllowed`
+
+- **interface**: `api.errors.pqKeys.BindingNotAllowed`
+- **summary**: The account does not meet the runtime's binding policy.
+
+### `CommitmentMismatch`
+
+- **interface**: `api.errors.pqKeys.CommitmentMismatch`
+- **summary**: The supplied public key does not match the stored commitment.
+
+### `EcFrozen`
+
+- **interface**: `api.errors.pqKeys.EcFrozen`
+- **summary**: Classical-key authorization is disabled for this operation.
+
+### `IncompatibleEvmMapping`
+
+- **interface**: `api.errors.pqKeys.IncompatibleEvmMapping`
+- **summary**: The Ethereum address has no compatible native account mapping.
+
+### `InvalidEthereumSignature`
+
+- **interface**: `api.errors.pqKeys.InvalidEthereumSignature`
+- **summary**: The Ethereum signature is malformed or does not recover to the target address.
+
+### `InvalidKeyCommitment`
+
+- **interface**: `api.errors.pqKeys.InvalidKeyCommitment`
+- **summary**: The key commitment is malformed or uses the wrong algorithm.
+
+### `InvalidMigrationProof`
+
+- **interface**: `api.errors.pqKeys.InvalidMigrationProof`
+- **summary**: The ownership proof does not match the expected statement or receipt format.
+
+### `InvalidPqSignature`
+
+- **interface**: `api.errors.pqKeys.InvalidPqSignature`
+- **summary**: The PQ signature does not authorize the requested operation.
+
+### `InvalidPublicKey`
+
+- **interface**: `api.errors.pqKeys.InvalidPublicKey`
+- **summary**: The public key length or encoding is invalid for the selected scheme.
+
+### `InvalidRotatingDescriptor`
+
+- **interface**: `api.errors.pqKeys.InvalidRotatingDescriptor`
+- **summary**: The supplied V1 rotating descriptor is malformed or uses a zero initial commitment.
+
+### `MigrationLimitReached`
+
+- **interface**: `api.errors.pqKeys.MigrationLimitReached`
+- **summary**: The per-block unsigned migration capacity is exhausted.
+
+### `MigrationNotActive`
+
+- **interface**: `api.errors.pqKeys.MigrationNotActive`
+- **summary**: Emergency ZK seed-proof migration is inactive until Sudo enables `EcFrozen`.
+
+### `RepeatedRollingCommitment`
+
+- **interface**: `api.errors.pqKeys.RepeatedRollingCommitment`
+- **summary**: A rolling key cannot reuse its current commitment.
+
+### `RevealAlreadyBound`
+
+- **interface**: `api.errors.pqKeys.RevealAlreadyBound`
+- **summary**: A commitment can be revealed only while it remains unbound.
+
+### `RollingSignatureNotPrepared`
+
+- **interface**: `api.errors.pqKeys.RollingSignatureNotPrepared`
+- **summary**: A rolling signature must be validated before its state transition.
+
+### `SudoKeyUnset`
+
+- **interface**: `api.errors.pqKeys.SudoKeyUnset`
+- **summary**: No active Sudo key is configured on chain.
+
+### `SudoNotPqProtected`
+
+- **interface**: `api.errors.pqKeys.SudoNotPqProtected`
+- **summary**: The active Sudo key must be protected by a non-ECC PQ key before enabling EC freeze.
+
+### `UnboundH160`
+
+- **interface**: `api.errors.pqKeys.UnboundH160`
+- **summary**: No immutable PQ binding exists for the Ethereum address.
+
+### `UnsupportedKeyAlgorithm`
+
+- **interface**: `api.errors.pqKeys.UnsupportedKeyAlgorithm`
+- **summary**: The requested key algorithm is not supported.
+
+
 ## `preimage` {#pallet-preimage}
 
 ### `AlreadyNoted`
@@ -1586,12 +1755,12 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `EmissionWeightIndexOutOfRange`
 
 - **interface**: `api.errors.subtensorModule.EmissionWeightIndexOutOfRange`
-- **summary**: `set_subnet_emission_weights`: valid slots are 0 burn, 1 recycle, 2 owner, 3 validator, 4 miner. Higher (gamma) slots are reserved and not yet settable.
+- **summary**: `set_subnet_emission_weights`: valid slots are 0 burn, 1 recycle, 2 owner, 3 validator, 4 miner. Gamma shares are set with `set_subnet_emission_weights_v2`.
 
 ### `EmissionWeightsDoNotSumToOne`
 
 - **interface**: `api.errors.subtensorModule.EmissionWeightsDoNotSumToOne`
-- **summary**: `set_subnet_emission_weights`: after merging with the current vector the five slots must sum to exactly one (`u64::MAX` parts). Renormalize before resubmitting; `btcli subnets emission set-value` does this automatically.
+- **summary**: The five slots and the gamma shares must sum to exactly one (`u64::MAX` parts): the merged vector and the subnet's shares for `set_subnet_emission_weights`, the split given for `_v2`. `btcli subnets emission set-value` renormalizes before submitting.
 
 ### `EmissionWeightsLengthMismatch`
 
@@ -1646,7 +1815,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `GammaDepositDailySpendCapMismatch`
 
 - **interface**: `api.errors.subtensorModule.GammaDepositDailySpendCapMismatch`
-- **summary**: A mint named a daily spend cap other than its gamma deposit's.
+- **summary**: A mint or deposit named a daily spend cap other than its gamma deposit's, or a move would put gamma under a looser cap than its deposit's.
 
 ### `GammaDepositDoesNotExist`
 
@@ -1718,6 +1887,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 - **interface**: `api.errors.subtensorModule.HotKeySetTxRateLimitExceeded`
 - **summary**: A transactor exceeded the rate limit for setting or swapping hotkey.
 
+### `HotkeyStillInUse`
+
+- **interface**: `api.errors.subtensorModule.HotkeyStillInUse`
+- **summary**: The hotkey still has stake, a registration, a relationship or a position.
+
 ### `HotKeySwapOnSubnetIntervalNotPassed`
 
 - **interface**: `api.errors.subtensorModule.HotKeySwapOnSubnetIntervalNotPassed`
@@ -1746,7 +1920,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `InsufficientGammaBalance`
 
 - **interface**: `api.errors.subtensorModule.InsufficientGammaBalance`
-- **summary**: The gamma deposit's balance is below the amount.
+- **summary**: The gamma deposit's balance, or the coldkey's gamma balance, is below the amount.
 
 ### `InsufficientLiquidity`
 
@@ -1937,6 +2111,11 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 
 - **interface**: `api.errors.subtensorModule.NewColdKeyIsHotkey`
 - **summary**: New coldkey is hotkey
+
+### `NewColdKeyIsSameWithOld`
+
+- **interface**: `api.errors.subtensorModule.NewColdKeyIsSameWithOld`
+- **summary**: The new coldkey is the same as the old one.
 
 ### `NewHotKeyIsSameWithOld`
 
@@ -2201,7 +2380,7 @@ Generated from Subtensor runtime spec version **497**. Connected to: `wss://entr
 ### `TooManyGammaDeposits`
 
 - **interface**: `api.errors.subtensorModule.TooManyGammaDeposits`
-- **summary**: The coldkey would hold more than 64 gamma deposits on this subnet.
+- **summary**: The coldkey would exceed 64 gamma deposits on this subnet, or 32 in all if another opens one.
 
 ### `TooManyGammaShares`
 
