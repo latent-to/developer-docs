@@ -8,7 +8,7 @@ description: "The following sections contain Extrinsic methods that are part of 
 The following sections contain Extrinsic methods that are part of the Subtensor runtime. On the API, these are exposed via `api.tx.<Pallet>.<call_name>`.
 
 :::info
-Generated from Subtensor runtime spec version **502**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **508**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -22,6 +22,7 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **[evm](#pallet-evm)**
 - **[grandpa](#pallet-grandpa)**
 - **[hashedAccounts](#pallet-hashedaccounts)**
+- **[lending](#pallet-lending)**
 - **[limitOrders](#pallet-limitorders)**
 - **[mevShield](#pallet-mevshield)**
 - **[multisig](#pallet-multisig)**
@@ -579,6 +580,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **interface**: `api.tx.adminUtils.sudoSetOwnerImmuneNeuronLimit`
 - **summary**: Sets the number of immune owner neurons
 
+### `sudoSetPoolLiquidityTaxBps(bps: u16)`
+
+- **interface**: `api.tx.adminUtils.sudoSetPoolLiquidityTaxBps`
+- **summary**: Sets the annual pool liquidity tax in basis points (default 0 = off). Applied each block to every non-root subnet's TAO and alpha reserves at a matched fraction so the pool price does not change. Root only. `bps` must be at most 5_000.
+
 ### `sudoSetRaoRecycled(netuid: NetUid, rao_recycled: TaoBalance)`
 
 - **interface**: `api.tx.adminUtils.sudoSetRaoRecycled`
@@ -642,6 +648,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
     **Rate Limiting:**
 
     This function is rate-limited to one call per subnet per interval (e.g., one week).
+
+### `sudoSetStakerYieldHalfLifeBlocks(blocks: u64)`
+
+- **interface**: `api.tx.adminUtils.sudoSetStakerYieldHalfLifeBlocks`
+- **summary**: Sets the exact EMA half-life (blocks) of the measured alpha-staker yield used by lending shorts (`a = 1 − 2^(−tempo/H)`). Default 50_400 = 7 days. Must be at least 1.
 
 ### `sudoSetStakeThreshold(min_stake: u64)`
 
@@ -750,6 +761,14 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.tx.adminUtils.sudoSetTaoFlowSmoothingFactor`
 - **summary**: Sets TAO flow smoothing factor (alpha)
+
+### `sudoSetTaoRemovalMode(mode: pallet_subtensor::TaoRemovalMode)`
+
+- **interface**: `api.tx.adminUtils.sudoSetTaoRemovalMode`
+- **summary**: Sets the global TAO removal mode for every recycle_or_burn site (fees, dust, swaps, lending custody, pool-tax TAO, root registration, leftover emission).
+    - `Burn` (default): Balances issuance falls; Subtensor `TotalIssuance` does not.
+    - `Recycle`: both fall (legacy re-mintable behaviour).
+    Root only.
 
 ### `sudoSetTaoUsdPriceOracle(oracle: Option<T::AccountId>)`
 
@@ -1340,6 +1359,89 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.tx.hashedAccounts.registerDerivedSponsored`
 - **summary**: Register through the derived account's own authority while an explicitly consenting outer signer pays the permanent deposit.
+
+
+## `lending` {#pallet-lending}
+
+### `closeBuyLong(netuid: NetUid)`
+
+- **interface**: `api.tx.lending.closeBuyLong`
+- **summary**: Closes the caller's buying long: sells locked alpha to put the lifted TAO back into the pool and returns the rest to the caller's stake. No TAO is taken from the caller's free balance.
+
+### `closeLong(netuid: NetUid)`
+
+- **interface**: `api.tx.lending.closeLong`
+- **summary**: Closes the caller's whole long on `netuid`: settles the accrued interest from the collateral, takes the lifted TAO from the caller, puts it and the lifted alpha back into the pool and returns what is left of the collateral to the caller's stake.
+
+### `closeShort(netuid: NetUid, max_tao_in: u64)`
+
+- **interface**: `api.tx.lending.closeShort`
+- **summary**: Closes the caller's whole short on `netuid`: settles the accrued interest, buys the minted alpha back for at most `max_tao_in`, burns it and refunds the rest of the custody.
+
+### `openBuyLong(netuid: NetUid, lifted_tao: u64, collateral_alpha: u64, hotkey: AccountId, min_alpha_out: u64)`
+
+- **interface**: `api.tx.lending.openBuyLong`
+- **summary**: Opens a buying long: locks `collateral_alpha` of the caller's stake, lifts `lifted_tao` out of the pool and spends it buying alpha. The bought alpha is locked with the collateral. The caller does not receive the TAO. Refused if the buy returns less than `min_alpha_out`.
+
+### `openLong(netuid: NetUid, lifted_tao: u64, collateral_alpha: u64, hotkey: AccountId)`
+
+- **interface**: `api.tx.lending.openLong`
+- **summary**: Opens a long on `netuid`: locks `collateral_alpha` of the caller's stake on `hotkey`, lifts `lifted_tao` and the matching alpha out of the pool and pays the TAO to the caller. The collateral is fixed here: it is never topped up.
+
+### `openShort(netuid: NetUid, q: u64, collateral: u64, min_tao_out: u64)`
+
+- **interface**: `api.tx.lending.openShort`
+- **summary**: Opens a short on `netuid`: mints `q` alpha, sells it into the pool for at least `min_tao_out` and locks the proceeds with `collateral` in the position's custody.
+
+### `openShortWithRootStake(netuid: NetUid, q: u64, collateral: u64, min_tao_out: u64, hotkey: AccountId)`
+
+- **interface**: `api.tx.lending.openShortWithRootStake`
+- **summary**: Opens a short on `netuid` as `open_short` does, with `collateral` locked out of the caller's root stake on `hotkey` instead of paid from its free balance. The stake stays staked and keeps earning root dividends; only `collateral` of it is locked. Custody holds the proceeds (and a lift-funded short's lifted TAO) alone.
+
+### `setIsBuyLongingEnabled(enabled: bool)`
+
+- **interface**: `api.tx.lending.setIsBuyLongingEnabled`
+- **summary**: Turns buying longs on or off. Open buying longs keep closing, paying interest, defaulting, expiring and settling at dissolution while it is off.
+
+### `setIsLongingEnabled(enabled: bool)`
+
+- **interface**: `api.tx.lending.setIsLongingEnabled`
+- **summary**: Turns longing on or off: the one switch of `open_long`. Open longs keep closing, paying interest, defaulting, expiring and settling at dissolution while it is off.
+
+### `setIsShortingEnabled(enabled: bool)`
+
+- **interface**: `api.tx.lending.setIsShortingEnabled`
+- **summary**: Turns shorting on or off: the one switch of `open_short`. Open shorts keep closing, paying interest, defaulting, expiring and settling at dissolution while it is off.
+
+### `setLendingParams(params: LendingParams)`
+
+- **interface**: `api.tx.lending.setLendingParams`
+- **summary**: Replaces `LendingParams` at once.
+
+### `setLongParams(params: LongParams)`
+
+- **interface**: `api.tx.lending.setLongParams`
+- **summary**: Replaces `LongParams` at once.
+
+### `setLongYieldPerRootProportion(multiplier: u32)`
+
+- **interface**: `api.tx.lending.setLongYieldPerRootProportion`
+- **summary**: Sets the long-side multiplier on root proportion for the long staker yield: `y_long = multiplier × root_proportion`. Default 2.
+
+### `setShortFunding(kind: ShortKind)`
+
+- **interface**: `api.tx.lending.setShortFunding`
+- **summary**: Sets how new shorts are funded: lifted out of the pool or minted. Open shorts keep the kind they opened with.
+
+### `setShortParams(params: ShortParams)`
+
+- **interface**: `api.tx.lending.setShortParams`
+- **summary**: Replaces `ShortParams` at once.
+
+### `setShortYieldPerRootProportion(multiplier: u32)`
+
+- **interface**: `api.tx.lending.setShortYieldPerRootProportion`
+- **summary**: Sets the short-side multiplier on root proportion for the short staker yield: `y_short = multiplier × root_proportion`. Default 2.
 
 
 ## `limitOrders` {#pallet-limitorders}
@@ -3286,7 +3388,9 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 ### `setPendingChildkeyCooldown(cooldown: u64)`
 
 - **interface**: `api.tx.subtensorModule.setPendingChildkeyCooldown`
-- **summary**: Sets the pending childkey cooldown (in blocks). Root only.
+- **summary**: Sets the pending childkey cooldown ceiling (in blocks). Root only.
+
+    Scheduling delay is `min(cooldown, subnet tempo)`. Values at or above tempo (including the default 7_200) yield a one-tempo activation delay; smaller values shorten it (0 disables the delay, used in tests).
 
 ### `setPerpetualLock(netuid: NetUid, enabled: bool)`
 

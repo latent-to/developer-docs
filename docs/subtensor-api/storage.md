@@ -8,7 +8,7 @@ description: "This page contains storage query definitions for the Subtensor run
 This page contains storage query definitions for the Subtensor runtime. Accessible via `api.query.<Pallet>.<storage_item>`.
 
 :::info
-Generated from Subtensor runtime spec version **502**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **508**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -25,6 +25,7 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **[evmChainId](#pallet-evmchainid)**
 - **[grandpa](#pallet-grandpa)**
 - **[hashedAccounts](#pallet-hashedaccounts)**
+- **[lending](#pallet-lending)**
 - **[limitOrders](#pallet-limitorders)**
 - **[mevShield](#pallet-mevshield)**
 - **[multisig](#pallet-multisig)**
@@ -498,6 +499,14 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **modifier**: `Required`
 - **summary**: Returns the current pallet version from storage
 
+### `preimageOwned(u32)`: `Null`
+
+- **interface**: `api.query.crowdloan.preimageOwned`
+- **modifier**: `Optional`
+- **summary**: Marks crowdloans that acquired a per-crowdloan preimage lookup reference at creation.
+
+    New crowdloans created with a non-inline finalization call insert an entry here when `Preimages::pick` is used. Legacy crowdloans (created via `bound` without a per-crowdloan request) have no entry, so `finalize` / `dissolve` must not call `Preimages::drop` for them — doing so could delete a shared preimage still needed by another live crowdloan.
+
 
 ## `drand` {#pallet-drand}
 
@@ -737,6 +746,185 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **interface**: `api.query.hashedAccounts.verifiedDerivedPq`
 - **modifier**: `Optional`
 - **summary**: Immutable derived records whose quorum was verified with scheme-aware external authority checks. Older records retain their original encoding.
+
+
+## `lending` {#pallet-lending}
+
+### `blockStartPools(NetUid)`: `BlockStartPool`
+
+- **interface**: `api.query.lending.blockStartPools`
+- **modifier**: `Optional`
+- **summary**: The pool of each live subnet at the start of the block of its `at`: the reserves and the spot price the checks of an open read (`pool`). `on_initialize` writes it every block while any switch is on. A record of an earlier block is not read. The entry of a subnet is removed at its dissolution settlement.
+
+### `buyLongPositions(u16, AccountId32)`: `LongPosition`
+
+- **interface**: `api.query.lending.buyLongPositions`
+- **modifier**: `Optional`
+- **summary**: Every open buying long, by subnet and holder. The holder never receives the lifted TAO: it is spent buying alpha, which is locked in `collateral` with the holder's own.
+
+### `debtIndexes(NetUid)`: `DebtIndex`
+
+- **interface**: `api.query.lending.debtIndexes`
+- **modifier**: `Optional`
+- **summary**: The debt index of every subnet with open positions: the running sums interest accrues on (`math::DebtSums` for its shorts, `math::RateSums` for its longs). `on_initialize` adds one block to each every block. A subnet gets its entry with its first position and loses it with its last, or at its dissolution settlement, which settles every position of the subnet at once.
+
+### `holderPositions(AccountId32)`: `Vec<(PalletLendingSide,u16)>`
+
+- **interface**: `api.query.lending.holderPositions`
+- **summary**: The positions a coldkey holds, each by its side and its subnet: at most `MaxPositionsPerHolder`, shorts and longs together. An open enforces the cap, so a coldkey swap moves a bounded number of positions.
+
+### `isBuyLongingEnabled`: `bool`
+
+- **interface**: `api.query.lending.isBuyLongingEnabled`
+- **summary**: The one switch of `open_buy_long`. Closing, interest, defaults, expiry and dissolution do not read it. False until root turns it on.
+
+### `isLongingEnabled`: `bool`
+
+- **interface**: `api.query.lending.isLongingEnabled`
+- **summary**: The one switch of `open_long`. Closing, interest charges, defaults, expiry and dissolution settlement do not read it. False until root turns it on.
+
+### `isShortingEnabled`: `bool`
+
+- **interface**: `api.query.lending.isShortingEnabled`
+- **summary**: The one switch of `open_short`. Closing, interest, defaults, expiry and dissolution settlement do not read it. False until root turns it on.
+
+### `lendingParamsStore`: `LendingParams`
+
+- **interface**: `api.query.lending.lendingParamsStore`
+- **summary**: Live interest and size parameters. Written when the pallet is initialised and by `set_lending_params`.
+
+### `longCollateralTotal(NetUid)`: `u64`
+
+- **interface**: `api.query.lending.longCollateralTotal`
+- **summary**: The alpha locked as collateral in the open longs of a subnet, in rao: the sum of their stored `A`. A dissolution splits the subnet's pot, with the lifted TAO of the longs counted in it, over this alpha with the alpha the cleanup counts: collateral is on no stake, so that count misses it.
+
+### `longLiftTotal(NetUid)`: `u64`
+
+- **interface**: `api.query.lending.longLiftTotal`
+- **summary**: The lifted TAO of the open longs of a subnet, in rao: the sum of their stored `L`. The lift cap reads it.
+
+### `longParamsStore`: `LongParams`
+
+- **interface**: `api.query.lending.longParamsStore`
+- **summary**: Live long parameters. Written when the pallet is initialised and by `set_long_params`.
+
+### `longPositions(u16, AccountId32)`: `LongPosition`
+
+- **interface**: `api.query.lending.longPositions`
+- **modifier**: `Optional`
+- **summary**: Every open long, by subnet and holder: one per coldkey per subnet. Keyed by the subnet first, as `Positions` is.
+
+### `longYieldPerRootProportion`: `u32`
+
+- **interface**: `api.query.lending.longYieldPerRootProportion`
+- **summary**: Long-side multiplier `X_long` on root proportion for the long staker yield: `y_long = X_long × root_proportion` (in bps). Default 2. Set by root with `set_long_yield_per_root_proportion`.
+
+### `palletVersion`: `u16`
+
+- **interface**: `api.query.lending.palletVersion`
+- **modifier**: `Required`
+- **summary**: Returns the current pallet version from storage
+
+### `positions(u16, AccountId32)`: `Position`
+
+- **interface**: `api.query.lending.positions`
+- **modifier**: `Optional`
+- **summary**: Every open short, by subnet and holder: one per coldkey per subnet. Keyed by the subnet first, so the settlement of a dissolved subnet reads that subnet's shorts and no other.
+
+### `residualAlpha(NetUid)`: `u64`
+
+- **interface**: `api.query.lending.residualAlpha`
+- **summary**: Minted alpha that defaulted minted shorts could not buy back and that the chain could not burn from the subnet's alpha reserve (the reserve floor), in rao. It stays in the subnet's alpha issuance. A lift-funded short adds nothing: it minted nothing. When the reserve can take the residual, that alpha is burned from `SubnetAlphaIn` at settlement and never lands here.
+
+### `rootStakeLockedTotal(AccountId32, AccountId32)`: `u64`
+
+- **interface**: `api.query.lending.rootStakeLockedTotal`
+- **summary**: The sum of `ShortRootCollateral.locked` per `(coldkey, hotkey)` over all subnets: what the unstake, move, transfer and lock guards of `pallet_subtensor` read.
+
+### `schedule(PalletLendingScheduleLane, [u8;8], [u8;8], (PalletLendingSide,u16,AccountId32))`: `Null`
+
+- **interface**: `api.query.lending.schedule`
+- **modifier**: `Optional`
+- **summary**: When the chain acts on a position by itself (`schedule`): the window of its next interest charge and the window of its end. Every open position of a live subnet has one entry of the charge lane, in the window that ends at its `charge_by`, and one entry of the end lane of its side, in the set of its opening block, until the chain has ended it. A long whose end was refused has no end entry, and its charges try its default again.
+
+    The keys are stored as they are, so the map iterates a lane by window and a window by ticket: the place of the position on the circle for that window. The hook reads the positions that fire at a block with one walk of an arc of each window in play.
+
+### `scheduleTicket(PalletLendingScheduleLane, PalletLendingSide, u16, AccountId32)`: `([u8;8],[u8;8])`
+
+- **interface**: `api.query.lending.scheduleTicket`
+- **modifier**: `Optional`
+- **summary**: Exact `Schedule` ticket of a position in a lane: `(window, ticket)`. The ticket mixes in the parent hash at schedule time, so remove and contains cannot recompute it. This map makes unschedule and "is scheduled" one lookup instead of a scan of the window. Kept apart from `Position` / `LongPosition` so those layouts stay unchanged.
+
+### `shortCapPrincipalTotal(NetUid)`: `u64`
+
+- **interface**: `api.query.lending.shortCapPrincipalTotal`
+- **summary**: The protected opening principal of the open shorts of a subnet, in rao TAO: the sum of their `Position::opening_tao` (the frozen `max(P, floor(q * slow price))` of a new short, the stored `P` of one opened before it existed). The open-interest cap reads it with [`ShortLiftTotal`] and [`ShortClosedCountedThisBlock`] (Jacob, 2026-12-14), so a dump in the block of an open cannot shrink what a short counts against the cap. It moves no funds.
+
+### `shortClosedCountedThisBlock(NetUid)`: `u64`
+
+- **interface**: `api.query.lending.shortClosedCountedThisBlock`
+- **summary**: The counted amount (`L` plus the protected opening principal) of shorts closed in the current block, in rao TAO. The open-interest cap still counts it until the next block, so a close cannot free room for a reopen in the same block (Igor / Jacob, 2026-12-10). Cleared at the start of every block in the lending hook.
+
+### `shortFunding`: `ShortKind`
+
+- **interface**: `api.query.lending.shortFunding`
+- **summary**: How new shorts are funded: lifted out of the pool (the default) or minted. Set by root with `set_short_funding`. Only an open reads it: an open short closes, defaults and settles by the kind it opened with.
+
+### `shortLiftTotal(NetUid)`: `u64`
+
+- **interface**: `api.query.lending.shortLiftTotal`
+- **summary**: The lifted TAO of the open shorts of a subnet, in rao: the sum of their stored `L`. Zero for every minted short. The open-interest cap counts it with the protected opening principal (Jacob, 2026-12-10 / update 48: `L + B` toward the 1% limit).
+
+### `shortParamsStore`: `ShortParams`
+
+- **interface**: `api.query.lending.shortParamsStore`
+- **summary**: Live short parameters. Written when the pallet is initialised and by `set_short_params`.
+
+### `shortProceedsTotal(NetUid)`: `u64`
+
+- **interface**: `api.query.lending.shortProceedsTotal`
+- **summary**: The proceeds of the open shorts of a subnet, in rao TAO: the sum of their stored `P`. The TAO the shorts actually hold; the open-interest cap counts [`ShortCapPrincipalTotal`] instead.
+
+### `shortRootCollateral(u16, AccountId32)`: `ShortRootLock`
+
+- **interface**: `api.query.lending.shortRootCollateral`
+- **modifier**: `Optional`
+- **summary**: The root-stake lock backing the collateral `C` of a short, by subnet and holder. Present exactly while the short, opened with `open_short_with_root_stake`, has locked stake left; its `locked` is the short's `C`, and its custody holds `P + L`.
+
+### `shortSettleAlpha(NetUid)`: `u64`
+
+- **interface**: `api.query.lending.shortSettleAlpha`
+- **modifier**: `Optional`
+- **summary**: The slow average `SubnetAlphaIn` reserve used with `ShortSettlePrice` to price each short's own buy-back and each long's simulated debt sale at dissolution. Tracks with
+
+    dissolving, cleared at cleanup.
+
+### `shortSettlePrice(NetUid)`: `FixedU128`
+
+- **interface**: `api.query.lending.shortSettlePrice`
+- **modifier**: `Optional`
+- **summary**: The slow average unclamped spot price used at dissolution for shorts and longs. Seeded at trading start (`start_call`) and by the storage migration for every trading subnet, from `max(ShortSlowPrice, SubnetMovingPrice)` when the slow cover EMA exists, else from the live pool spot. Stepped every block for every trading subnet with the same factor as `SubnetMovingPrice`, even with no open loans; frozen while the subnet is dissolving; cleared at dissolution cleanup.
+
+### `shortSlowPrice(NetUid)`: `FixedU128`
+
+- **interface**: `api.query.lending.shortSlowPrice`
+- **modifier**: `Optional`
+- **summary**: Slow spot price used only for short cover at open: half-life 25 blocks (~5 minutes). Seeded from the live pool spot the first time the always-on block hook visits a subnet, then stepped every block for every active trading subnet before any extrinsic — independent of the lending switches and of open position counts. Cover uses `max(start-of-block spot, this)`. Not [`ShortSettlePrice`] and not `SubnetMovingPrice`. Decided by Jacob on 2026-12-10; always-on walk approved as auditor finding 6.
+
+### `shortYieldPerRootProportion`: `u32`
+
+- **interface**: `api.query.lending.shortYieldPerRootProportion`
+- **summary**: Short-side multiplier `X_short` on root proportion. Default 2. After the measured-yield change (2026-12-16) shorts use the EMA of nominator dividends when stored; when [`pallet_subtensor::SubnetStakerYieldEma`] is absent this value still seeds the short yield as `X_short × root_proportion` (and the first EMA sample blends from `2 × root_proportion`). Set by root with `set_short_yield_per_root_proportion`.
+
+### `syntheticOutstanding(NetUid)`: `u64`
+
+- **interface**: `api.query.lending.syntheticOutstanding`
+- **summary**: The alpha the open shorts of a subnet sold and owe, in rao: the sum of their `q`, minted and lift-funded alike.
+
+### `totalPositions`: `u32`
+
+- **interface**: `api.query.lending.totalPositions`
+- **summary**: Open positions on all subnets, shorts and longs together.
 
 
 ## `limitOrders` {#pallet-limitorders}
@@ -1338,6 +1526,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
     The standing-position liquidity cap resets when the fund sells the holding back to zero. This map does not: it accumulates alpha bought into `netuid` and decays to zero over [`BasketTradeRefillBlocks`], so accumulate/unwind cycles cannot spend the turnover budget as band slack. Follows the fund on hotkey swap (higher used, later block).
 
+### `basketLiveAlpha(AccountId32, u16)`: `u64`
+
+- **interface**: `api.query.subtensorModule.basketLiveAlpha`
+- **summary**: MAP ( validator_hotkey, netuid ) --> this fund's tracked live alpha (escrow + pending). Mutated only in lockstep with [`SubnetBasketLiveAlpha`]. Settle uses this watermark, never a re-read of escrow+pending, so dividends cannot desync fund holdings from the subnet total.
+
 ### `basketMinTradeTao`: `u64`
 
 - **interface**: `api.query.subtensorModule.basketMinTradeTao`
@@ -1368,6 +1561,16 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **interface**: `api.query.subtensorModule.basketRowsOpenedAt`
 - **modifier**: `Optional`
 - **summary**: MAP ( validator_hotkey ) --> `(block, extrinsic_index)` of the last transaction in which a `swap_basket` buy or a hotkey swap gave the fund a row that its single-hotkey claim weight had not counted. `claim_root_with_hotkey` declares its weight from the fund's rows before the transaction runs, so a claim later in that same transaction is refused (`RootClaimTooHeavy`). A hotkey swap removes the record of the old hotkey.
+
+### `basketSellAllowance(AccountId32, u16)`: `TaoBalance`
+
+- **interface**: `api.query.subtensorModule.basketSellAllowance`
+- **summary**: MAP ( validator_hotkey, netuid ) --> banked TAO this fund may still extract by `swap_basket`-selling that subnet's basket alpha. Settled from [`SubnetBasketSellRate`] before holding changes and before sells; decreased by realized extraction (including uncapped staker claims, saturating at 0).
+
+### `basketSellRateLast(AccountId32, u16)`: `FixedU128`
+
+- **interface**: `api.query.subtensorModule.basketSellRateLast`
+- **summary**: MAP ( validator_hotkey, netuid ) --> last settled [`SubnetBasketSellRate`] (`R_last`).
 
 ### `basketShares(AccountId32)`: `u64`
 
@@ -1859,6 +2062,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **interface**: `api.query.subtensorModule.isNetworkMember`
 - **summary**: DMAP ( hotkey, netuid ) --> bool
 
+### `issuanceAccountingGap`: `i128`
+
+- **interface**: `api.query.subtensorModule.issuanceAccountingGap`
+- **summary**: Frozen at `migrate_tao_removal_accounting`: `Subtensor TotalIssuance − Balances::total_issuance` at that moment (signed so a pre-existing Balances surplus is negative). Lets the invariant hold when the two ledgers already disagreed before burn accounting.
+
 ### `kappa(NetUid)`: `u16`
 
 - **interface**: `api.query.subtensorModule.kappa`
@@ -2124,7 +2332,17 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 ### `minerBurned(NetUid)`: `FixedU128`
 
 - **interface**: `api.query.subtensorModule.minerBurned`
-- **summary**: MAP ( netuid ) --> miner_burned | Proportion (0..1) of this tempo's miner (incentive) emission that was withheld from miners during emission distribution because the recipient hotkey is owned by the subnet owner (immune key). Counts emission that is either recycled or burned, so the value is independent of the subnet's RecycleOrBurn configuration.
+- **summary**: MAP ( netuid ) --> miner_burned | Proportion (0..1) of this tempo's miner (incentive) emission that was withheld from miners during emission distribution because the recipient hotkey is owned by the subnet owner (immune key). Counts emission that is either recycled or burned, so the value is independent of the subnet's RecycleOrBurn configuration. Observational only: coinbase already withholds once in payout and must **not** mutate live [`SubnetEmissionWeights`] from this value. It does **not** scale the subnet's share of chain emission.
+
+### `minerBurnedAutoBurn(NetUid)`: `u64`
+
+- **interface**: `api.query.subtensorModule.minerBurnedAutoBurn`
+- **summary**: Parts of `u64::MAX` last moved from the miner slot into the burn slot by the historical `sync_emission_weights_from_miner_withheld` helper. Coinbase no longer calls that sync; these rows remain for dissolution cleanup of any pre-fix state.
+
+### `minerBurnedAutoRecycle(NetUid)`: `u64`
+
+- **interface**: `api.query.subtensorModule.minerBurnedAutoRecycle`
+- **summary**: Parts of `u64::MAX` last moved from the miner slot into the recycle slot by the historical `sync_emission_weights_from_miner_withheld` helper. Same coinbase rule as `MinerBurnedAutoBurn`.
 
 ### `minerCollateral(u16, AccountId32, AccountId32)`: `MinerCollateralState`
 
@@ -2292,7 +2510,9 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 ### `pendingChildKeyCooldown`: `u64`
 
 - **interface**: `api.query.subtensorModule.pendingChildKeyCooldown`
-- **summary**: Storage value for pending childkey cooldown, settable by root.
+- **summary**: Pending-childkey cooldown ceiling (blocks), settable by root.
+
+    Still readable via RPC / EVM. Scheduling delay is `min(this value, subnet tempo)` so production (7_200) tracks one tempo, while root can shorten the delay (including to 0 for tests).
 
 ### `pendingChildKeys(u16, AccountId32)`: `(Vec<(u64,AccountId32)>,u64)`
 
@@ -2328,6 +2548,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.query.subtensorModule.pendingValidatorEmission`
 - **summary**: MAP ( netuid ) --> pending_validator_emission
+
+### `poolLiquidityTaxBps`: `u16`
+
+- **interface**: `api.query.subtensorModule.poolLiquidityTaxBps`
+- **summary**: Annual pool liquidity tax in basis points (default 0 = off). Applied each block to every non-root subnet's `SubnetTAO` and `SubnetAlphaIn` at a matched fraction so the pool price does not change. Root sets it via `AdminUtils::sudo_set_pool_liquidity_tax_bps` (max 5_000).
 
 ### `powRegistrationsThisInterval(NetUid)`: `u16`
 
@@ -2366,6 +2591,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.query.subtensorModule.registrationsThisInterval`
 - **summary**: MAP ( netuid ) --> registrations_this_interval
+
+### `removalMode`: `TaoRemovalMode`
+
+- **interface**: `api.query.subtensorModule.removalMode`
+- **summary**: Global burn-vs-recycle switch for all TAO removals that go through [`Pallet::recycle_or_burn_tao`] / [`Pallet::recycle_or_burn_credit`]. Default [`TaoRemovalMode::Burn`]. Root sets it via `AdminUtils::sudo_set_tao_removal_mode`.
 
 ### `revealPeriodEpochs(NetUid)`: `u64`
 
@@ -2436,6 +2666,10 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
     Unlike [`LastHotkeySwapOnNetuid`], this is bound to the stake position rather than its current owner, so changing the owning coldkey cannot reset the recovery window. Delegator withdrawals do not consult this map.
 
+### `stakerYieldHalfLifeBlocks`: `u64`
+
+- **interface**: `api.query.subtensorModule.stakerYieldHalfLifeBlocks`
+
 ### `stakeThreshold`: `u64`
 
 - **interface**: `api.query.subtensorModule.stakeThreshold`
@@ -2486,10 +2720,25 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **interface**: `api.query.subtensorModule.subnetAlphaOutEmission`
 - **summary**: MAP ( netuid ) --> alpha_out_emission | Returns the amount of alpha out emission into the network per block.
 
+### `subnetBasketLiveAlpha(NetUid)`: `u64`
+
+- **interface**: `api.query.subtensorModule.subnetBasketLiveAlpha`
+- **summary**: MAP ( netuid ) --> sum of all funds' live escrow alpha on that subnet. Kept in sync on every holding change.
+
+### `subnetBasketSellRate(NetUid)`: `FixedU128`
+
+- **interface**: `api.query.subtensorModule.subnetBasketSellRate`
+- **summary**: MAP ( netuid ) --> cumulative sell-allowance TAO per unit of live basket alpha (`R`). Bumped each coinbase block by `ΔT / SubnetBasketLiveAlpha` when live alpha > 0. Funds settle `live_holding × (R − R_last)` into [`BasketSellAllowance`].
+
 ### `subnetCreatedViaLease(NetUid)`: `bool`
 
 - **interface**: `api.query.subtensorModule.subnetCreatedViaLease`
 - **summary**: MAP ( netuid ) --> true when the subnet was registered through a lease. Persists after the lease ends; such subnets may not lower their owner cut below the launch default.
+
+### `subnetCumulativeTaoEmission(NetUid)`: `TaoBalance`
+
+- **interface**: `api.query.subtensorModule.subnetCumulativeTaoEmission`
+- **summary**: MAP ( netuid ) --> cumulative pool-side TAO emission | Running sum of each block's `SubnetTaoInEmission + SubnetExcessTao` (inflation TAO injected into the subnet). Starts at 0 for every subnet (never seeded from [`SubnetTAO`]) and grows only from forward inflation. Observability companion to the live-holdings sell-rate index [`SubnetBasketSellRate`].
 
 ### `subnetEmaProtocolFlow(NetUid)`: `(u64,SubstrateFixedFixedI128)`
 
@@ -2594,14 +2843,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 ### `subnetLimit`: `u16`
 
 - **interface**: `api.query.subtensorModule.subnetLimit`
-- **summary**: The Subtensor [`TotalIssuance`] represents the total issuance of tokens on the Bittensor network.
+- **summary**: The Subtensor [`TotalIssuance`] tracks cumulative TAO ever issued for the emission schedule (the 21M hard cap).
 
-    It is comprised of three parts:
-    - The total amount of issued tokens, tracked in the TotalIssuance of the Balances pallet
-    - The total amount of tokens staked in the system, tracked in [`TotalStake`]
-    - The total amount of tokens locked up for subnet reg, tracked in [`TotalSubnetLocked`] attained by iterating over subnet lock.
+    Under [`TaoRemovalMode::Burn`] it intentionally diverges from `Balances::total_issuance`: burned TAO leaves Balances but stays counted here so it is never re-minted. Invariant after `migrate_tao_removal_accounting`: `TotalIssuance == Balances::total_issuance + TotalTaoBurned + IssuanceAccountingGap`.
 
-    Eventually, Bittensor should migrate to using Holds afterwhich time we will not require this separate accounting. ITEM ( maximum_number_of_networks )
+    ITEM ( maximum_number_of_networks )
 
 ### `subnetLocked(NetUid)`: `TaoBalance`
 
@@ -2660,6 +2906,17 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **interface**: `api.query.subtensorModule.subnetRootSellTao`
 - **summary**: MAP ( netuid ) --> root_sell_tao | Returns the TAO received from root dividend sells on this subnet on the last block.
 
+### `subnetStakerYieldEma(NetUid)`: `u64`
+
+- **interface**: `api.query.subtensorModule.subnetStakerYieldEma`
+- **modifier**: `Optional`
+- **summary**: MAP (netuid) --> nano-bps | High-precision EMA of measured alpha-staker yield. Updated once per subnet epoch from nominator dividends after take over the tempo's peak stake. Values are whole-bps × [`crate::coinbase::staker_yield::YIELD_EMA_SCALE`]; readers convert with [`Pallet::measured_staker_yield_bps`]. `OptionQuery`: when absent, readers fall back to `2 × root_proportion`, and the first sample EMA-blends into that seed (Jacob 2026-12-16). Replaces the former whole-bps `SubnetStakerYieldBps` map (see `migrate_staker_yield_ema_precision`).
+
+### `subnetStakerYieldStakePeak(NetUid)`: `u64`
+
+- **interface**: `api.query.subtensorModule.subnetStakerYieldStakePeak`
+- **summary**: MAP (netuid) --> rao | Peak of [`TotalAlphaStaked`] over the current tempo, for the measured-yield denominator (resists unstake-before-epoch inflation).
+
 ### `subnetState(NetUid)`: `SubnetLifecycleState`
 
 - **interface**: `api.query.subtensorModule.subnetState`
@@ -2704,6 +2961,16 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **interface**: `api.query.subtensorModule.subtokenEnabled`
 - **summary**: MAP ( netuid ) --> If subtoken trading enabled
 
+### `taoBurnedLastBlock`: `TaoBalance`
+
+- **interface**: `api.query.subtensorModule.taoBurnedLastBlock`
+- **summary**: Finalized TAO burned during the previous block (readable rate).
+
+### `taoBurnedThisBlock`: `TaoBalance`
+
+- **interface**: `api.query.subtensorModule.taoBurnedThisBlock`
+- **summary**: TAO burned so far in the current block; rolled into [`TaoBurnedLastBlock`] at `on_initialize`.
+
 ### `taoFlowCutoff`: `FixedI128`
 
 - **interface**: `api.query.subtensorModule.taoFlowCutoff`
@@ -2713,6 +2980,16 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.query.subtensorModule.taoInRefundDeploymentBlock`
 - **summary**: ITEM( TaoInRefundDeploymentBlock )
+
+### `taoRecycledLastBlock`: `TaoBalance`
+
+- **interface**: `api.query.subtensorModule.taoRecycledLastBlock`
+- **summary**: Finalized TAO recycled during the previous block (readable rate).
+
+### `taoRecycledThisBlock`: `TaoBalance`
+
+- **interface**: `api.query.subtensorModule.taoRecycledThisBlock`
+- **summary**: TAO recycled so far in the current block; rolled into [`TaoRecycledLastBlock`] at `on_initialize`.
 
 ### `taoUsdPrice`: `TaoUsdPriceState`
 
@@ -2792,6 +3069,16 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.query.subtensorModule.totalStake`
 - **summary**: ITEM ( total_stake )
+
+### `totalTaoBurned`: `TaoBalance`
+
+- **interface**: `api.query.subtensorModule.totalTaoBurned`
+- **summary**: Cumulative TAO destroyed under burn mode since the accounting upgrade (Balances issuance down; [`TotalIssuance`] unchanged). Starts at 0; no backfill.
+
+### `totalTaoRecycled`: `TaoBalance`
+
+- **interface**: `api.query.subtensorModule.totalTaoRecycled`
+- **summary**: Cumulative TAO recycled under recycle mode since the accounting upgrade (both Balances issuance and [`TotalIssuance`] down). Starts at 0; no backfill.
 
 ### `totalVotingPower(NetUid)`: `u64`
 

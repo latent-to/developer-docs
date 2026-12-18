@@ -8,7 +8,7 @@ description: "The following page contains runtime events emitted by the Subtenso
 The following page contains runtime events emitted by the Subtensor runtime. Accessible via `api.events.<Pallet>.<EventName>`.
 
 :::info
-Generated from Subtensor runtime spec version **502**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **508**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -22,6 +22,7 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **[evm](#pallet-evm)**
 - **[grandpa](#pallet-grandpa)**
 - **[hashedAccounts](#pallet-hashedaccounts)**
+- **[lending](#pallet-lending)**
 - **[limitOrders](#pallet-limitorders)**
 - **[mevShield](#pallet-mevshield)**
 - **[multisig](#pallet-multisig)**
@@ -569,6 +570,184 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 ### `RegisteredMlDsa(AccountId32, AccountId32, u128)`
 
 - **interface**: `api.events.hashedAccounts.RegisteredMlDsa`
+
+
+## `lending` {#pallet-lending}
+
+### `BuyLongClosed(AccountId, NetUid, u64, u64, u64, u64)`
+
+- **interface**: `api.events.lending.BuyLongClosed`
+- **summary**: A buying long was closed. Collateral was sold to put the lifted TAO back into the pool, and the rest of the alpha went back to the holder's stake.
+
+### `BuyLongDefaulted(AccountId, NetUid, u64, u64, u64, u64, u64)`
+
+- **interface**: `api.events.lending.BuyLongDefaulted`
+- **summary**: A buying long defaulted. The pool kept the collateral whose sale would pay the lifted TAO. The rest went back to the holder's stake.
+
+### `BuyLongExpired(AccountId, NetUid, u64, u64, u64, u64, u64)`
+
+- **interface**: `api.events.lending.BuyLongExpired`
+- **summary**: A buying long reached its maximum duration and was defaulted.
+
+### `BuyLongOpened(AccountId, NetUid, u64, u64, u64, u64)`
+
+- **interface**: `api.events.lending.BuyLongOpened`
+- **summary**: A buying long was opened. `collateral_locked` is the holder's alpha plus the alpha the lifted TAO bought. The holder did not receive the TAO.
+
+### `CollateralReturnedToOwnerHotkey(AccountId, NetUid, AccountId, AccountId, u64)`
+
+- **interface**: `api.events.lending.CollateralReturnedToOwnerHotkey`
+- **summary**: A long of either kind ended, and `alpha` of its collateral went back to its holder's stake on `owner_hotkey`, the owner hotkey of the subnet, and not on `hotkey`, the hotkey of the open: that hotkey could not take the stake as a position the holder can unstake.
+
+### `CollateralReturnRefused(AccountId, NetUid, AccountId)`
+
+- **interface**: `api.events.lending.CollateralReturnRefused`
+- **summary**: A long of either kind reached its maximum duration, and the chain could not return its collateral to a stake its holder can use: neither `hotkey`, the hotkey of the open, nor the owner hotkey of the subnet can take it. The expiry is refused and the long stays open. It keeps paying interest, and the chain tries again at each of its scheduled charges.
+
+### `InterestCharged(AccountId, NetUid, u64, u32)`
+
+- **interface**: `api.events.lending.InterestCharged`
+- **summary**: Interest was charged from a short's collateral: `tao` rao, the interest of the blocks since the short's last accrual, left the collateral and was burned. It left total issuance, and the pool was not touched. `rate_bps` is the short's yearly rate at this block.
+
+### `IsBuyLongingEnabledSet(bool)`
+
+- **interface**: `api.events.lending.IsBuyLongingEnabledSet`
+- **summary**: `IsBuyLongingEnabled` was set by root.
+
+### `IsLongingEnabledSet(bool)`
+
+- **interface**: `api.events.lending.IsLongingEnabledSet`
+- **summary**: `IsLongingEnabled` was set by root.
+
+### `IsShortingEnabledSet(bool)`
+
+- **interface**: `api.events.lending.IsShortingEnabledSet`
+- **summary**: `IsShortingEnabled` was set by root.
+
+### `LendingParamsSet(LendingParams, LendingParams)`
+
+- **interface**: `api.events.lending.LendingParamsSet`
+- **summary**: `LendingParams` were replaced.
+
+### `LongClosed(AccountId, NetUid, u64, u64, u64, u64)`
+
+- **interface**: `api.events.lending.LongClosed`
+- **summary**: A long was closed by its holder: `lifted_tao` from the holder and `lifted_alpha` went back into the pool, the accrued interest was settled first by a sale of collateral that paid `interest_burned` rao TAO, and `collateral_returned`, what was left of the collateral, went back to the holder's stake.
+
+### `LongDefaulted(AccountId, NetUid, u64, u64, u64, u64, u64)`
+
+- **interface**: `api.events.lending.LongDefaulted`
+- **summary**: A long defaulted at a scheduled charge that left it no collateral. The pool got `lifted_alpha` back, and kept `alpha_kept` of the collateral; `alpha_refunded` went back to the holder's stake. `lifted_tao` stays with the holder. `tao_burned` is the interest this charge burned.
+
+### `LongExpired(AccountId, NetUid, u64, u64, u64, u64, u64)`
+
+- **interface**: `api.events.lending.LongExpired`
+- **summary**: A long reached its maximum duration and the chain defaulted it: the pool kept the collateral whose sale would pay `lifted_tao`, or all of it. The fields are those of `LongDefaulted`.
+
+### `LongInterestCharged(AccountId, NetUid, u64, u64, u32)`
+
+- **interface**: `api.events.lending.LongInterestCharged`
+- **summary**: Interest was charged from a long's collateral: `alpha_sold` of the collateral left the long and went into the pool, in a sale with no swap fee, and the `burned` rao TAO the sale paid left total issuance. `burned` is zero if the pool did not take the sale: the alpha went into the pool all the same. `rate_bps` is the long's yearly rate at this block, before the charge.
+
+### `LongOpened(AccountId, NetUid, u64, u64, u64)`
+
+- **interface**: `api.events.lending.LongOpened`
+- **summary**: A long was opened: `lifted_tao` and `lifted_alpha` left the pool, the TAO was paid to the holder and `collateral` alpha left the holder's stake.
+
+### `LongParamsSet(LongParams, LongParams)`
+
+- **interface**: `api.events.lending.LongParamsSet`
+- **summary**: `LongParams` were replaced.
+
+### `LongSettledOnDissolution(AccountId, NetUid, Price, u64, u64)`
+
+- **interface**: `api.events.lending.LongSettledOnDissolution`
+- **summary**: A long was settled when its subnet was dissolved: its collateral got the share the same alpha gets as stake, of the subnet's pot with the lifted TAO of its longs counted in it. `price` is the TAO one alpha got in that split. Of the share, `paid` (the long's debt, TAO the holder has already) was deducted and `refund` went to the holder out of the pot.
+
+### `LongYieldPerRootProportionSet(u32, u32)`
+
+- **interface**: `api.events.lending.LongYieldPerRootProportionSet`
+- **summary**: `LongYieldPerRootProportion` was replaced.
+
+### `PositionClosed(AccountId, NetUid, u64, u64, u64)`
+
+- **interface**: `api.events.lending.PositionClosed`
+- **summary**: A short was closed by its holder: `alpha` was bought back for `cost` and burned, and `refund` went back to the holder.
+
+### `PositionOpened(AccountId, NetUid, u64, u64, u64)`
+
+- **interface**: `api.events.lending.PositionOpened`
+- **summary**: A short was opened: `q` alpha was minted and sold for `proceeds`, and `collateral` was locked with them.
+
+### `PositionRekeyed(AccountId, AccountId, NetUid)`
+
+- **interface**: `api.events.lending.PositionRekeyed`
+- **summary**: A coldkey swap moved a position (a short or a long), with its interest schedule, its expiry entry and its custody, from `old` to `new`.
+
+### `ShortDefaulted(AccountId, NetUid, u64, u64, u64, u64, u64)`
+
+- **interface**: `api.events.lending.ShortDefaulted`
+- **summary**: A short defaulted: at a scheduled charge that left its collateral at zero with interest still due, or at its end block when the chain could not close it in full. Its proceeds and remaining collateral bought `alpha_bought` back for `tao_spent`, with no swap fee; a minted short burned the bought alpha and then burned what it could of the unbought residual from the subnet's alpha reserve (`residual_burned`), writing only the unburnable remainder to `ResidualAlpha` as `residual_alpha`; a lift-funded short returned the alpha to the pool and burns nothing from the reserve. `tao_to_pool` is locked TAO the buy-back did not spend and that went into the pool with no alpha out. A default refunds nothing to the holder.
+
+### `ShortExpired(AccountId, NetUid, u64, u64, u64)`
+
+- **interface**: `api.events.lending.ShortExpired`
+- **summary**: A short reached its maximum duration and the chain closed it in full: `alpha_bought`, all of its `q`, was bought back for `tao_spent` with no swap fee and burned (or returned for a lift-funded short), and `refund` went back to the holder. When the full close cannot fill, the short is force-settled as a [`ShortDefaulted`] in the same block instead.
+
+### `ShortFundingSet(ShortKind)`
+
+- **interface**: `api.events.lending.ShortFundingSet`
+- **summary**: `ShortFunding` was set by root: new shorts are funded by `kind`.
+
+### `ShortLifted(AccountId, NetUid, u64, u64)`
+
+- **interface**: `api.events.lending.ShortLifted`
+- **summary**: A lift-funded short was opened: `lifted_alpha` (its `q`) and `lifted_tao` left the pool in its ratio. The alpha was sold (`PositionOpened`) and the TAO is locked in custody for the pool.
+
+### `ShortLiftReturned(AccountId, NetUid, u64, u64)`
+
+- **interface**: `api.events.lending.ShortLiftReturned`
+- **summary**: A lift-funded short ended (a close, an expiry, a default or a dissolution) and `lifted_tao` went back to the pool, with `alpha_returned` bought-back alpha. At a dissolution the TAO went into the pot and no alpha moved.
+
+### `ShortOverdue(AccountId, NetUid)`
+
+- **interface**: `api.events.lending.ShortOverdue`
+- **summary**: Deprecated placeholder kept at its live-spec-507 index (8) so that [`ShortSettledOnDissolution`] and later variants keep stable indexes. Pre-v8 overdue shorts no longer emit this; force-settle at end uses [`ShortDefaulted`] / [`ShortExpired`] instead. Never deposited.
+
+### `ShortParamsSet(ShortParams, ShortParams)`
+
+- **interface**: `api.events.lending.ShortParamsSet`
+- **summary**: `ShortParams` were replaced.
+
+### `ShortRootCollateralDrawn(AccountId, NetUid, AccountId, u64)`
+
+- **interface**: `api.events.lending.ShortRootCollateralDrawn`
+- **summary**: `drawn` of the locked root stake of a short left the holder's stake: burned as interest, or moved into the short's custody to pay its end.
+
+### `ShortRootCollateralLocked(AccountId, NetUid, AccountId, u64)`
+
+- **interface**: `api.events.lending.ShortRootCollateralLocked`
+- **summary**: A short opened with `open_short_with_root_stake` locked `locked` of the holder's root stake on `hotkey` as its collateral. The stake stays staked and keeps earning; `PositionOpened` reports the same amount as `collateral`.
+
+### `ShortRootCollateralReleased(AccountId, NetUid, AccountId, u64)`
+
+- **interface**: `api.events.lending.ShortRootCollateralReleased`
+- **summary**: A short ended and `released` of its locked root stake, the part its end did not draw, became free stake of the holder again.
+
+### `ShortSettledOnDissolution(AccountId, NetUid, Price, u64, u64)`
+
+- **interface**: `api.events.lending.ShortSettledOnDissolution`
+- **summary**: A short was settled when its subnet was dissolved: it owed its alpha at `price`, the slow buy-back price used by the settlement. `paid` went into the subnet's pot and `refund` back to the holder. The settlement charged no interest. Dissolution does not buy alpha back and does not burn residual from the reserve: the subnet's cleanup retires the pool.
+
+### `ShortSqueezeBurned(AccountId, NetUid, u64)`
+
+- **interface**: `api.events.lending.ShortSqueezeBurned`
+- **summary**: A short close burned pool TAO above what the short removed at open. On a holder's voluntary close, `tao` is the measured SubnetTAO excess after fees (buy-back swap fees are not burned). On a chain end that closes in full, `tao` is `cost − P` of the fee-free buy-back (update 39). The holder's cost and refund are unchanged either way. A force settle at end (default) does not burn a squeeze gain.
+
+### `ShortYieldPerRootProportionSet(u32, u32)`
+
+- **interface**: `api.events.lending.ShortYieldPerRootProportionSet`
+- **summary**: `ShortYieldPerRootProportion` was replaced.
 
 
 ## `limitOrders` {#pallet-limitorders}
@@ -1537,6 +1716,16 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **interface**: `api.events.subtensorModule.PerpetualLockUpdated`
 - **summary**: A coldkey's perpetual lock flag was updated.
 
+### `PoolLiquidityTaxBpsSet(u16)`
+
+- **interface**: `api.events.subtensorModule.PoolLiquidityTaxBpsSet`
+- **summary**: Root set the annual pool liquidity tax rate in basis points.
+
+### `PoolLiquidityTaxed(NetUid, TaoBalance, AlphaBalance)`
+
+- **interface**: `api.events.subtensorModule.PoolLiquidityTaxed`
+- **summary**: The per-block pool liquidity tax destroyed matched TAO and alpha from a subnet.
+
 ### `PowRegistrationAllowed(NetUid, bool)`
 
 - **interface**: `api.events.subtensorModule.PowRegistrationAllowed`
@@ -1646,6 +1835,16 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.events.subtensorModule.StakeRemoved`
 - **summary**: stake has been removed from the hotkey staking account onto the coldkey account.
+
+### `StakerYieldHalfLifeBlocksSet(u64)`
+
+- **interface**: `api.events.subtensorModule.StakerYieldHalfLifeBlocksSet`
+- **summary**: Root changed the EMA half-life of the measured alpha-staker yield.
+
+### `StakerYieldSample(NetUid, AlphaBalance, AlphaBalance, u32, u32)`
+
+- **interface**: `api.events.subtensorModule.StakerYieldSample`
+- **summary**: One epoch sample of measured alpha-staker yield was recorded and EMA'd.
 
 ### `StakeSwapped(AccountId, AccountId, NetUid, NetUid, TaoBalance)`
 
@@ -1763,6 +1962,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.events.subtensorModule.TakeIncreased`
 - **summary**: the take for a delegate is increased.
+
+### `TaoRemovalModeSet(TaoRemovalMode)`
+
+- **interface**: `api.events.subtensorModule.TaoRemovalModeSet`
+- **summary**: Root set the global TAO removal mode (burn vs recycle) for fees, dust, swaps, lending custody, pool-tax TAO, and other recycle_or_burn sites.
 
 ### `TaoUsdPriceFed(u64)`
 
