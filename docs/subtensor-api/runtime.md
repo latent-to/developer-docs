@@ -8,7 +8,7 @@ description: "This page includes runtime API calls exposed by the Subtensor runt
 This page includes runtime API calls exposed by the Subtensor runtime. Accessible via `api.call.<RuntimeApi>.<method_name>`.
 
 :::info
-Generated from Subtensor runtime spec version **502**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **602**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[AccountNonceApi](#pallet-accountnonceapi)**
@@ -24,6 +24,7 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **[GammaRuntimeApi](#pallet-gammaruntimeapi)**
 - **[GenesisBuilder](#pallet-genesisbuilder)**
 - **[GrandpaApi](#pallet-grandpaapi)**
+- **[LendingRuntimeApi](#pallet-lendingruntimeapi)**
 - **[Metadata](#pallet-metadata)**
 - **[NeuronInfoRuntimeApi](#pallet-neuroninforuntimeapi)**
 - **[OffchainWorkerApi](#pallet-offchainworkerapi)**
@@ -37,6 +38,7 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **[SubnetRegistrationRuntimeApi](#pallet-subnetregistrationruntimeapi)**
 - **[SwapRuntimeApi](#pallet-swapruntimeapi)**
 - **[TaggedTransactionQueue](#pallet-taggedtransactionqueue)**
+- **[TaoRemovalRuntimeApi](#pallet-taoremovalruntimeapi)**
 - **[TransactionPaymentApi](#pallet-transactionpaymentapi)**
 - **[TransactionPaymentCallApi](#pallet-transactionpaymentcallapi)**
 
@@ -122,6 +124,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.call.betaBasketRuntimeApi.getBasketPosition`
 - **summary**: One staker's share-denominated position on one validator: owed shares, outstanding supply, fund NAV, and the position's realizable and spot TAO values. `None` when the staker has no owed shares there.
+
+### `getBasketRedeemPreview(hotkey: AccountId32, coldkey: AccountId32, shares: Option<u64>)`: `Option<BasketRedeemPreview>`
+
+- **interface**: `api.call.betaBasketRuntimeApi.getBasketRedeemPreview`
+- **summary**: What `redeem_basket` would pay to free balance for `shares` (or all owed shares when `None`) with the dust rules applied. `None` when the slice cannot be redeemed or the fund cannot be valued.
 
 ### `getBasketTradingStatus(hotkey: AccountId32)`: `BasketTradingStatus`
 
@@ -449,6 +456,89 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **summary**: Submits an unsigned extrinsic to report an equivocation. The caller must provide the equivocation proof and a key ownership proof (should be obtained using `generate_key_ownership_proof`). The extrinsic will be unsigned and should only be accepted for local authorship (not to be broadcast to the network). This method returns `None` when creation of the extrinsic fails, e.g. if equivocation reporting is disabled for the given runtime (i.e. this method is hardcoded to return `None`). Only useful in an offchain context.
 
 
+## `LendingRuntimeApi` {#pallet-lendingruntimeapi}
+
+### `buyLongPosition(coldkey: AccountId32, netuid: NetUid)`: `Option<LongPositionView>`
+
+- **interface**: `api.call.lendingRuntimeApi.buyLongPosition`
+- **summary**: The buying long `coldkey` holds on `netuid`, if it is open.
+
+### `buyLongsOf(coldkey: AccountId32)`: `Vec<LongPositionView>`
+
+- **interface**: `api.call.lendingRuntimeApi.buyLongsOf`
+- **summary**: Every buying long `coldkey` holds.
+
+### `longParams()`: `LongParamsView`
+
+- **interface**: `api.call.lendingRuntimeApi.longParams`
+- **summary**: The switches of the longs and of the buying longs, and the live long parameters.
+
+### `longPosition(coldkey: AccountId32, netuid: NetUid)`: `Option<LongPositionView>`
+
+- **interface**: `api.call.lendingRuntimeApi.longPosition`
+- **summary**: The long `coldkey` holds on `netuid`, if it is open.
+
+### `longsOf(coldkey: AccountId32)`: `Vec<LongPositionView>`
+
+- **interface**: `api.call.lendingRuntimeApi.longsOf`
+- **summary**: Every long `coldkey` holds.
+
+### `market(netuid: NetUid)`: `Option<MarketViewV1>`
+
+- **interface**: `api.call.lendingRuntimeApi.market`
+- **summary**: The pool, the spot price, the books of the shorts and of the longs, the room under each cap, the short staker yield and the base rates of `netuid`; `None` for a subnet that does not exist. The version 1 shape: `market_v2` adds the long-side staker yield.
+
+### `marketV2(netuid: NetUid)`: `Option<MarketView>`
+
+- **interface**: `api.call.lendingRuntimeApi.marketV2`
+- **summary**: `market` with the long-side staker yield `long_staker_yield_bps`.
+
+### `params()`: `ParamsView`
+
+- **interface**: `api.call.lendingRuntimeApi.params`
+- **summary**: The shorting switch, the live parameter groups and the work budgets in force.
+
+### `position(coldkey: AccountId32, netuid: NetUid)`: `Option<PositionView>`
+
+- **interface**: `api.call.lendingRuntimeApi.position`
+- **summary**: The short `coldkey` holds on `netuid`, if it is open.
+
+### `positionsOf(coldkey: AccountId32)`: `Vec<PositionView>`
+
+- **interface**: `api.call.lendingRuntimeApi.positionsOf`
+- **summary**: Every short `coldkey` holds.
+
+### `quoteCloseBuyLong(coldkey: AccountId32, netuid: NetUid)`: `Result<BuyLongCloseQuote, DispatchError>`
+
+- **interface**: `api.call.lendingRuntimeApi.quoteCloseBuyLong`
+- **summary**: What `close_buy_long(netuid)` by `coldkey` would do now, or the error it would fail with.
+
+### `quoteCloseLong(coldkey: AccountId32, netuid: NetUid)`: `Result<LongCloseQuote, DispatchError>`
+
+- **interface**: `api.call.lendingRuntimeApi.quoteCloseLong`
+- **summary**: What `close_long(netuid)` by `coldkey` would do now, or the error it would fail with.
+
+### `quoteCloseShort(coldkey: AccountId32, netuid: NetUid)`: `Result<CloseQuote, DispatchError>`
+
+- **interface**: `api.call.lendingRuntimeApi.quoteCloseShort`
+- **summary**: What `close_short(netuid, ..)` by `coldkey` would do now with no slippage bound, or the error it would fail with.
+
+### `quoteOpenBuyLong(netuid: NetUid, lifted_tao: u64, collateral_alpha: u64)`: `Result<BuyLongOpenQuote, DispatchError>`
+
+- **interface**: `api.call.lendingRuntimeApi.quoteOpenBuyLong`
+- **summary**: What `open_buy_long(netuid, lifted_tao, collateral_alpha, ..)` would do now: the alpha the lift takes, the alpha the cover asks for and the alpha the lifted TAO buys, or the error it would fail with before it reads the caller. The cover is reported, not checked.
+
+### `quoteOpenLong(netuid: NetUid, lifted_tao: u64, collateral_alpha: u64)`: `Result<LongOpenQuote, DispatchError>`
+
+- **interface**: `api.call.lendingRuntimeApi.quoteOpenLong`
+- **summary**: What `open_long(netuid, lifted_tao, collateral_alpha, ..)` would do now, or the error it would fail with before it reads the caller. The cover is reported, not checked.
+
+### `quoteOpenShort(netuid: NetUid, q: u64)`: `Result<OpenQuote, DispatchError>`
+
+- **interface**: `api.call.lendingRuntimeApi.quoteOpenShort`
+- **summary**: What `open_short(netuid, q, ..)` would do now, or the error it would fail with before it reads the caller.
+
+
 ## `Metadata` {#pallet-metadata}
 
 ### `metadata()`: `OpaqueMetadata`
@@ -570,6 +660,13 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 ## `ShieldApi` {#pallet-shieldapi}
 
+### `carrierDispatched(uxt: UncheckedExtrinsic)`: `bool`
+
+- **interface**: `api.call.shieldApi.carrierDispatched`
+- **summary**: Whether the shield carrier in `uxt` actually ran.
+
+    The proposer calls this on the state of the block being built, right after it applied `uxt` and saw a successful dispatch outcome. A wrapper around the carrier can report success while its own wrapped call fails (for example a proxy that filters the carrier out). The proposer decrypts the inner transaction only when this returns `true`.
+
 ### `isShieldedUsingCurrentKey(key_hash: [u8; 16])`: `bool`
 
 - **interface**: `api.call.shieldApi.isShieldedUsingCurrentKey`
@@ -623,9 +720,17 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 ## `SubnetInfoRuntimeApi` {#pallet-subnetinforuntimeapi}
 
+### `getAllCreditedFlow()`: `Vec<(NetUid, i128, u128, i128, u16)>`
+
+- **interface**: `api.call.subnetInfoRuntimeApi.getAllCreditedFlow`
+
 ### `getAllDynamicInfo()`: `Vec<Option<DynamicInfo>>`
 
 - **interface**: `api.call.subnetInfoRuntimeApi.getAllDynamicInfo`
+
+### `getAllEmissionGateInfo()`: `Vec<EmissionGateInfo>`
+
+- **interface**: `api.call.subnetInfoRuntimeApi.getAllEmissionGateInfo`
 
 ### `getAllMechagraphs()`: `Vec<Option<Metagraph>>`
 
@@ -643,9 +748,21 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.call.subnetInfoRuntimeApi.getColdkeyAutoStakeHotkey`
 
+### `getCreditedFlow(netuid: NetUid)`: `(Option<u64>, bool, i128, u128, i128)`
+
+- **interface**: `api.call.subnetInfoRuntimeApi.getCreditedFlow`
+
 ### `getDynamicInfo(netuid: NetUid)`: `Option<DynamicInfo>`
 
 - **interface**: `api.call.subnetInfoRuntimeApi.getDynamicInfo`
+
+### `getEmissionGateInfo(netuid: NetUid)`: `Option<EmissionGateInfo>`
+
+- **interface**: `api.call.subnetInfoRuntimeApi.getEmissionGateInfo`
+
+### `getFlowParams()`: `FlowParams`
+
+- **interface**: `api.call.subnetInfoRuntimeApi.getFlowParams`
 
 ### `getMechagraph(netuid: NetUid, mecid: MechId)`: `Option<Metagraph>`
 
@@ -769,6 +886,30 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
     This method is invoked by the transaction pool to learn details about given transaction. The implementation should make sure to verify the correctness of the transaction against current state. The given `block_hash` corresponds to the hash of the block that is used as current state.
 
     Note that this call may be performed by the pool multiple times and transactions might be verified in any possible order.
+
+
+## `TaoRemovalRuntimeApi` {#pallet-taoremovalruntimeapi}
+
+### `getTaoBurnedLastBlock()`: `TaoBalance`
+
+- **interface**: `api.call.taoRemovalRuntimeApi.getTaoBurnedLastBlock`
+
+### `getTaoRecycledLastBlock()`: `TaoBalance`
+
+- **interface**: `api.call.taoRemovalRuntimeApi.getTaoRecycledLastBlock`
+
+### `getTaoRemovalMode()`: `u8`
+
+- **interface**: `api.call.taoRemovalRuntimeApi.getTaoRemovalMode`
+- **summary**: `0` = Burn (default), `1` = Recycle.
+
+### `getTotalTaoBurned()`: `TaoBalance`
+
+- **interface**: `api.call.taoRemovalRuntimeApi.getTotalTaoBurned`
+
+### `getTotalTaoRecycled()`: `TaoBalance`
+
+- **interface**: `api.call.taoRemovalRuntimeApi.getTotalTaoRecycled`
 
 
 ## `TransactionPaymentApi` {#pallet-transactionpaymentapi}

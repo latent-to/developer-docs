@@ -8,7 +8,7 @@ description: "This page contains error variants returned by the Subtensor runtim
 This page contains error variants returned by the Subtensor runtime. Accessible via `api.errors.<Pallet>.<ErrorName>`.
 
 :::info
-Generated from Subtensor runtime spec version **502**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
+Generated from Subtensor runtime spec version **602**. Connected to: `wss://entrypoint-finney.opentensor.ai:443`
 :::
 
 - **[adminUtils](#pallet-adminutils)**
@@ -21,6 +21,7 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **[evm](#pallet-evm)**
 - **[grandpa](#pallet-grandpa)**
 - **[hashedAccounts](#pallet-hashedaccounts)**
+- **[lending](#pallet-lending)**
 - **[limitOrders](#pallet-limitorders)**
 - **[mevShield](#pallet-mevshield)**
 - **[multisig](#pallet-multisig)**
@@ -871,6 +872,119 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **summary**: The proof does not use the account's currently active key generation.
 
 
+## `lending` {#pallet-lending}
+
+### `AlphaSupplyCap`
+
+- **interface**: `api.errors.lending.AlphaSupplyCap`
+- **summary**: The mint would take the subnet's alpha issuance past 21,000,000.
+
+### `BelowMinNotional`
+
+- **interface**: `api.errors.lending.BelowMinNotional`
+- **summary**: The position is below `min_notional`: a short's size at the spot price of the start of the block, a long's lifted TAO.
+
+### `BuyBackUnderfilled`
+
+- **interface**: `api.errors.lending.BuyBackUnderfilled`
+- **summary**: The buy-back paid the rounded-up cost plus its safety margin, and the swap returned less alpha than the short owes. The close is refused and nothing is kept. Alpha the swap returned above the amount owed stays in the pool.
+
+### `BuyLongingDisabled`
+
+- **interface**: `api.errors.lending.BuyLongingDisabled`
+- **summary**: Buying longs are off: no buying long opens. Also in the block in which the first switch of the pallet was turned on: that block has no record of the pool at its start, and buying longs open from the next block.
+
+### `CloseInsolvent`
+
+- **interface**: `api.errors.lending.CloseInsolvent`
+- **summary**: A position cannot pay for its close. A short: its proceeds and collateral do not pay the buy-back of all the alpha it owes, including the safety margin on that cost. A buying long: the sale of its locked alpha does not pay the lifted TAO. The close takes nothing from the holder's free balance. A long that is not a buying long never gets this error.
+
+### `CoverageNotMet`
+
+- **interface**: `api.errors.lending.CoverageNotMet`
+- **summary**: The cover is not met. A short: the collateral and proceeds are below `M * max(P, q * spot)`, with the spot price of the start of the block. A long: the collateral and the lifted alpha together are below the dump cover of the lift, the alpha count that makes the pool whole after a dump of all the alpha the subnet has at the open, plus the alpha that pays the most interest the long can owe, on the pool of the start of the block or on the live pool.
+
+### `DissolutionInProgress`
+
+- **interface**: `api.errors.lending.DissolutionInProgress`
+- **summary**: The subnet is being dissolved: its positions are settled by the dissolution alone, so none opens or closes.
+
+### `InsufficientBalance`
+
+- **interface**: `api.errors.lending.InsufficientBalance`
+- **summary**: The caller cannot pay the TAO (a short's collateral, or the lifted TAO the close of a long repays) and keep its account alive.
+
+### `InsufficientStake`
+
+- **interface**: `api.errors.lending.InsufficientStake`
+- **summary**: The caller does not have that much free stake on the hotkey on this subnet. Stake that a lock or a miner collateral holds does not count.
+
+### `InvalidAmount`
+
+- **interface**: `api.errors.lending.InvalidAmount`
+- **summary**: An amount is zero, or a lift would leave the pool without TAO or alpha.
+
+### `InvalidParams`
+
+- **interface**: `api.errors.lending.InvalidParams`
+- **summary**: A parameter is outside its bounds; nothing was written.
+
+### `LongingDisabled`
+
+- **interface**: `api.errors.lending.LongingDisabled`
+- **summary**: Longing is off: no long opens. Also in the block in which the first switch of the pallet was turned on: that block has no record of the pool at its start, and longs open from the next block.
+
+### `LongInterestCapExceeded`
+
+- **interface**: `api.errors.lending.LongInterestCapExceeded`
+- **summary**: The open would take the lifted TAO of the subnet's longs and buying longs past `max_long_share_bps` of its pool TAO after the lift, on the pool of the start of the block or on the live pool.
+
+### `NoPosition`
+
+- **interface**: `api.errors.lending.NoPosition`
+- **summary**: The caller has no position of this side on this subnet.
+
+### `Overflow`
+
+- **interface**: `api.errors.lending.Overflow`
+- **summary**: An amount does not fit; the operation is refused.
+
+### `PositionExists`
+
+- **interface**: `api.errors.lending.PositionExists`
+- **summary**: The caller already has a position of this side on this subnet.
+
+### `ShortingDisabled`
+
+- **interface**: `api.errors.lending.ShortingDisabled`
+- **summary**: Shorting is off: no short opens. Also in the block in which the first switch of the pallet was turned on: that block has no record of the pool at its start, and shorts open from the next block.
+
+### `ShortInterestCapExceeded`
+
+- **interface**: `api.errors.lending.ShortInterestCapExceeded`
+- **summary**: The open would take the counted amount of the subnet's shorts (each short's lifted TAO plus its proceeds, including shorts closed earlier in this block) past `max_short_share_bps` of its pool TAO at the start of the block, less the proceeds of this short.
+
+### `SlippageExceeded`
+
+- **interface**: `api.errors.lending.SlippageExceeded`
+- **summary**: The trade is worse than the caller's bound: the sale pays less than `min_tao_out`, or the buy-back costs more than `max_tao_in` or cannot be made at any price.
+
+### `StableSubnetNotAllowed`
+
+- **interface**: `api.errors.lending.StableSubnetNotAllowed`
+- **summary**: A stable one-for-one subnet cannot open a short, long or buying long.
+
+### `SubnetNotInEmission`
+
+- **interface**: `api.errors.lending.SubnetNotInEmission`
+- **summary**: A short cannot open on root or before start_call; a long cannot open on root.
+
+### `TooManyPositions`
+
+- **interface**: `api.errors.lending.TooManyPositions`
+- **summary**: The caller already holds the most positions one coldkey may hold.
+
+
 ## `limitOrders` {#pallet-limitorders}
 
 ### `ArithmeticOverflow`
@@ -1535,12 +1649,17 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 ### `BasketMinOutNotMet`
 
 - **interface**: `api.errors.subtensorModule.BasketMinOutNotMet`
-- **summary**: The `swap_basket` buy leg credited less than the caller's `min_amount_out` (destination alpha, or TAO when the destination is root). The trade rolled back. Re-quote and retry, or lower the floor.
+- **summary**: A basket operation credited less than the caller's minimum output floor (`min_amount_out` on `swap_basket` or `min_tao_out` on `redeem_basket`). The call rolled back. Re-quote and retry, or lower the floor.
 
 ### `BasketSameSubnet`
 
 - **interface**: `api.errors.subtensorModule.BasketSameSubnet`
 - **summary**: `swap_basket` origin and destination are the same subnet.
+
+### `BasketSellAllowanceExceeded`
+
+- **interface**: `api.errors.subtensorModule.BasketSellAllowanceExceeded`
+- **summary**: A validator `swap_basket` sale of this subnet's alpha would extract more TAO than the fund's remaining inflation-matched sell allowance (banked while the fund held live alpha as subnet inflation accrued; see `SubnetBasketSellRate`). Wait for more inflation TAO to accrue on the subnet, or sell a smaller amount. Staker `claim_root` claims are not blocked by this allowance (they still debit realized TAO from it, saturating at 0); dissolution is exempt.
 
 ### `BasketSwapBatchEmpty`
 
@@ -1575,12 +1694,12 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 ### `BurnEmissionMustBeZero`
 
 - **interface**: `api.errors.subtensorModule.BurnEmissionMustBeZero`
-- **summary**: Deprecated: burn may be non-zero; the combined burn+recycle cap is [`Error::BurnRecycleEmissionAboveMaximum`]. Kept so SCALE error indices stay stable.
+- **summary**: Deprecated: burn may be non-zero. Kept so SCALE error indices stay stable.
 
 ### `BurnRecycleEmissionAboveMaximum`
 
 - **interface**: `api.errors.subtensorModule.BurnRecycleEmissionAboveMaximum`
-- **summary**: `set_subnet_emission_weights`: burn (slot 0) and recycle (slot 1) together may be at most 33% of emission.
+- **summary**: Deprecated: burn (slot 0) and recycle (slot 1) may take any combined share so teams can burn or recycle miner emission. Kept so SCALE error indices stay stable.
 
 ### `CallDisabled`
 
@@ -1646,6 +1765,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.errors.subtensorModule.ColdkeySwapClearTooEarly`
 - **summary**: Coldkey swap clear too early.
+
+### `ColdkeySwapDestinationHasLendingPositions`
+
+- **interface**: `api.errors.subtensorModule.ColdkeySwapDestinationHasLendingPositions`
+- **summary**: The destination coldkey of a coldkey swap holds an open lending position. The swap is refused when it is requested with its destination in clear and when it is carried out; nothing moves.
 
 ### `ColdkeySwapDestinationReservationNotFound`
 
@@ -1977,6 +2101,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **interface**: `api.errors.subtensorModule.InvalidLeaseBeneficiary`
 - **summary**: Invalid lease beneficiary to register the leased network.
 
+### `InvalidPoolLiquidityTaxBps`
+
+- **interface**: `api.errors.subtensorModule.InvalidPoolLiquidityTaxBps`
+- **summary**: Pool liquidity tax bps exceeds 10_000 (100%/yr).
+
 ### `InvalidPort`
 
 - **interface**: `api.errors.subtensorModule.InvalidPort`
@@ -2006,6 +2135,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.errors.subtensorModule.InvalidSeal`
 - **summary**: The supplied PoW hash seal does not match the supplied work.
+
+### `InvalidStakerYieldHalfLife`
+
+- **interface**: `api.errors.subtensorModule.InvalidStakerYieldHalfLife`
+- **summary**: Staker-yield EMA half-life must be at least one block.
 
 ### `InvalidValue`
 
@@ -2057,6 +2191,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 - **interface**: `api.errors.subtensorModule.LeaseNetuidNotFound`
 - **summary**: Couldn't find the lease netuid.
 
+### `LendingSwapNotFilled`
+
+- **interface**: `api.errors.subtensorModule.LendingSwapNotFilled`
+- **summary**: A lending swap leg was filled only in part: the pool hit its price limit before it took the whole amount.
+
 ### `LiquidAlphaDisabled`
 
 - **interface**: `api.errors.subtensorModule.LiquidAlphaDisabled`
@@ -2085,7 +2224,7 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 ### `MinerEmissionBelowMinimum`
 
 - **interface**: `api.errors.subtensorModule.MinerEmissionBelowMinimum`
-- **summary**: `set_subnet_emission_weights`: the miner share (slot 4) must be at least 33% of emission.
+- **summary**: Deprecated: the miner share (slot 4) may be zero so teams can burn or recycle miner emission. Kept so SCALE error indices stay stable.
 
 ### `NeedWaitingMoreBlocksToStarCall`
 
@@ -2225,7 +2364,7 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 ### `RecycleEmissionMustBeZero`
 
 - **interface**: `api.errors.subtensorModule.RecycleEmissionMustBeZero`
-- **summary**: Deprecated: recycle may be non-zero; the combined burn+recycle cap is [`Error::BurnRecycleEmissionAboveMaximum`]. Kept so SCALE error indices stay stable.
+- **summary**: Deprecated: recycle may be non-zero. Kept so SCALE error indices stay stable.
 
 ### `RegistrationNotPermittedOnRootSubnet`
 
@@ -2341,6 +2480,11 @@ Generated from Subtensor runtime spec version **502**. Connected to: `wss://entr
 
 - **interface**: `api.errors.subtensorModule.SubnetNotExists`
 - **summary**: Trying to perform action on non-existent subnet.
+
+### `SubnetOwnerRemarkTooLong`
+
+- **interface**: `api.errors.subtensorModule.SubnetOwnerRemarkTooLong`
+- **summary**: The subnet owner remark exceeds the maximum allowed byte length (256 bytes).
 
 ### `SubNetRegistrationDisabled`
 
